@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Menu | Pearl Tea</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-block-end: 28px;
+    }
+    .drink-price {
+      font-family: 'BSD', sans-serif;
+      font-weight: 900;
+      font-size: 32px;
+      color: var(--sec3-fill);
+    }
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topping-card {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 18px;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link visually-hidden" href="#main-content">Skip to menu</a>
+
+  <header id="bar" class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="index.html">
+        <svg class="sparkle-icon" viewBox="0 0 16 16" fill="#F5A3B7" aria-hidden="true">
+          <path d="M8 0 C8.96 5.6 10.4 7.04 16 8 C10.4 8.96 8.96 10.4 8 16 C7.04 10.4 5.6 8.96 0 8 C5.6 7.04 7.04 5.6 8 0 Z" />
+        </svg>
+        <span>PEARL TEA</span>
+      </a>
+      <span class="header-tagline">MATCHA &amp; BROWN SUGAR PEARLS, SHAKEN TO ORDER</span>
+      <nav class="site-nav" aria-label="Primary">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <span aria-hidden="true">&#9776;</span>
+          <span>MENU</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="index.html" data-page="home">HOME</a></li>
+          <li><a href="menu.html" data-page="menu">MENU</a></li>
+          <li><a href="story.html" data-page="story">OUR STORY</a></li>
+          <li><a href="locations.html" data-page="locations">LOCATIONS</a></li>
+          <li><a href="order.html" data-page="order">ORDER</a></li>
+        </ul>
+        <div class="header-actions">
+          <button id="sound-btn" type="button" aria-label="Toggle ambient sound" aria-pressed="false">
+            <svg viewBox="0 0 22 14" fill="#F5A3B7" aria-hidden="true">
+              <rect class="sbar sbar1" x="0" y="5" width="3.5" height="9" rx="1" />
+              <rect class="sbar sbar2" x="6" y="1" width="3.5" height="13" rx="1" />
+              <rect class="sbar sbar3" x="12" y="3" width="3.5" height="11" rx="1" />
+              <rect class="sbar sbar4" x="18" y="6" width="3.5" height="8" rx="1" />
+            </svg>
+          </button>
+          <a class="nav-order-pill" href="order.html" data-order-pill>ORDER NOW</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <section class="page-hero theme-matcha">
+      <div class="page-hero-inner">
+        <span class="kicker-pill">&#10022; SHAKEN TO ORDER · DAILY 11:00 – 23:00</span>
+        <h1 class="display-title">THE DRINK<br />&amp; BOBA MENU</h1>
+        <p class="lead-copy">
+          Every cup is sealed under high-tension cream film, hand-shaken with ceremonial Uji matcha,
+          roasted oolong, or fresh fruit purées, and finished with warm four-hour tapioca pearls.
+        </p>
+      </div>
+    </section>
+
+    <section id="signature" class="section-band bg-stage">
+      <div class="band-inner">
+        <h2 class="band-heading" style="color: var(--ink);">HOUSE POURS</h2>
+
+        <div class="filter-bar" role="group" aria-label="Filter drinks by category">
+          <button class="sticker-btn" type="button" data-filter="all" aria-pressed="true">ALL DRINKS</button>
+          <button class="sticker-btn" type="button" data-filter="matcha" aria-pressed="false">UJI MATCHA</button>
+          <button class="sticker-btn" type="button" data-filter="clouds" aria-pressed="false">SAKURA &amp; FRUIT</button>
+          <button class="sticker-btn" type="button" data-filter="taro" aria-pressed="false">TARO &amp; ROASTED</button>
+        </div>
+
+        <div id="drink-grid" class="card-grid">
+          <article class="sticker-card" data-cat="matcha">
+            <div class="meta-row">
+              <span class="mono-chip">BESTSELLER</span>
+              <span class="mono-chip pink">HOT OR ICED</span>
+            </div>
+            <h3>UJI MATCHA BROWN SUGAR</h3>
+            <p>First-harvest Kyoto ceremonial matcha whisked over oat cream with warm muscovado tapioca pearls.</p>
+            <div class="card-footer">
+              <span class="drink-price">$6.80</span>
+              <button class="sticker-btn add-drink" type="button" data-name="Uji Matcha Brown Sugar" data-price="6.80">ADD TO CUP</button>
+            </div>
+          </article>
+
+          <article class="sticker-card" data-cat="clouds" id="clouds">
+            <div class="meta-row">
+              <span class="mono-chip pink">SEASONAL</span>
+              <span class="mono-chip">CAFFEINE FREE</span>
+            </div>
+            <h3>SAKURA LYCHEE CLOUD</h3>
+            <p>Chilled lychee nectar topped with salted sakura rose foam and popping white lychee pearls.</p>
+            <div class="card-footer">
+              <span class="drink-price">$6.50</span>
+              <button class="sticker-btn add-drink" type="button" data-name="Sakura Lychee Cloud" data-price="6.50">ADD TO CUP</button>
+            </div>
+          </article>
+
+          <article class="sticker-card" data-cat="taro">
+            <div class="meta-row">
+              <span class="mono-chip wine">HOUSE SPECIAL</span>
+              <span class="mono-chip">RICH &amp; SILKY</span>
+            </div>
+            <h3>HIBISCUS BERRY TARO</h3>
+            <p>Hand-mashed purple taro root layered with tart hibiscus cold-brew and chewy taro mochi cubes.</p>
+            <div class="card-footer">
+              <span class="drink-price">$7.10</span>
+              <button class="sticker-btn add-drink" type="button" data-name="Hibiscus Berry Taro" data-price="7.10">ADD TO CUP</button>
+            </div>
+          </article>
+
+          <article class="sticker-card" data-cat="clouds">
+            <div class="meta-row">
+              <span class="mono-chip">FRESH CUBES</span>
+              <span class="mono-chip pink">LIGHT &amp; CRISP</span>
+            </div>
+            <h3>MANGO POMELO BOBA</h3>
+            <p>Alphonso mango purée, ruby pomelo pulp, jasmine green tea, and diced golden mango cubes.</p>
+            <div class="card-footer">
+              <span class="drink-price">$6.90</span>
+              <button class="sticker-btn add-drink" type="button" data-name="Mango Pomelo Boba" data-price="6.90">ADD TO CUP</button>
+            </div>
+          </article>
+
+          <article class="sticker-card" data-cat="matcha">
+            <div class="meta-row">
+              <span class="mono-chip">DOUBLE WHISK</span>
+              <span class="mono-chip wine">BOLD</span>
+            </div>
+            <h3>DIRTY MATCHA ESPRESSO</h3>
+            <p>Layered Uji matcha milk tea finished with dark roast espresso ristretto and charred sugar pearls.</p>
+            <div class="card-footer">
+              <span class="drink-price">$7.20</span>
+              <button class="sticker-btn add-drink" type="button" data-name="Dirty Matcha Espresso" data-price="7.20">ADD TO CUP</button>
+            </div>
+          </article>
+
+          <article class="sticker-card" data-cat="taro">
+            <div class="meta-row">
+              <span class="mono-chip">SLOW STEEPED</span>
+              <span class="mono-chip pink">OAT MILK</span>
+            </div>
+            <h3>ROASTED HOJICHA PEARL</h3>
+            <p>Charcoal-roasted green tea leaves steeped slow with toasted oat milk and honey tapioca pearls.</p>
+            <div class="card-footer">
+              <span class="drink-price">$6.40</span>
+              <button class="sticker-btn add-drink" type="button" data-name="Roasted Hojicha Pearl" data-price="6.40">ADD TO CUP</button>
+            </div>
+          </article>
+        </div>
+
+        <p id="cart-toast" aria-live="polite" style="margin-top: 20px; color: var(--accent); min-height: 1.5em;"></p>
+      </div>
+    </section>
+
+    <section id="toppings" class="section-band bg-sakura">
+      <div class="band-inner">
+        <h2 class="band-heading">THE TOPPINGS BAR</h2>
+        <div class="card-grid">
+          <article class="sticker-card topping-card">
+            <div class="topping-sprite pearl" aria-hidden="true"></div>
+            <div>
+              <h3>BROWN SUGAR PEARLS</h3>
+              <p>Warm 4-hour kettle-simmered cassava pearls glazed in dark Okinawan brown sugar. +$0.85</p>
+            </div>
+          </article>
+          <article class="sticker-card topping-card">
+            <div class="topping-sprite lychee" aria-hidden="true"></div>
+            <div>
+              <h3>PEELED WHITE LYCHEE</h3>
+              <p>Crisp, floral whole lychee bites steeped in jasmine blossom syrup. +$0.95</p>
+            </div>
+          </article>
+          <article class="sticker-card topping-card">
+            <div class="topping-sprite mango" aria-hidden="true"></div>
+            <div>
+              <h3>GOLDEN MANGO CUBES</h3>
+              <p>Hand-diced ripe Alphonso mango cubes for bright tropical texture. +$0.95</p>
+            </div>
+          </article>
+          <article class="sticker-card topping-card">
+            <div class="topping-sprite taro" aria-hidden="true"></div>
+            <div>
+              <h3>LILAC TARO CUBES</h3>
+              <p>Bouncy handmade taro mochi cubes steamed fresh every two hours. +$1.00</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-marquee-word">
+        <span>PEARL TEA</span>
+        <span class="footer-stamp">&#10022; 100% CHEWY · PUNCH &amp; POUR</span>
+      </div>
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h2>SMALL-BATCH BOBA</h2>
+          <p>Stone-milled Uji matcha, four-hour kettle brown sugar tapioca pearls, and hand-cut fruit cubes.</p>
+        </div>
+        <div class="footer-col">
+          <h2>EXPLORE</h2>
+          <ul>
+            <li><a href="index.html">Home (3D Pour Experience)</a></li>
+            <li><a href="menu.html">Full Drink &amp; Toppings Menu</a></li>
+            <li><a href="story.html">Our Story &amp; Kettle Craft</a></li>
+            <li><a href="locations.html">Tea Bar Locations &amp; Hours</a></li>
+            <li><a href="order.html">Custom Cup Builder &amp; Order</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>FRESH BATCH DROPS</h2>
+          <form id="footer-newsletter" class="footer-form">
+            <label class="visually-hidden" for="footer-email">Email address</label>
+            <input id="footer-email" type="email" placeholder="you@pearltea.club" required />
+            <button type="submit">JOIN</button>
+          </form>
+          <p id="footer-msg" aria-live="polite" style="margin-top:8px; color: var(--ink);"></p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 PEARL TEA CLUB &middot; DAILY 11:00 &ndash; 23:00</span>
+        <span>UJI MATCHA &middot; SAKURA ROSE &middot; WARM TAPIOCA</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initSiteChrome, addToCart } from './site.js';
+    const chrome = initSiteChrome({ activePage: 'menu' });
+
+    const filterBtns = document.querySelectorAll('[data-filter]');
+    const cards = document.querySelectorAll('#drink-grid [data-cat]');
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        const f = btn.dataset.filter;
+        cards.forEach((card) => {
+          card.style.display = (f === 'all' || card.dataset.cat === f) ? 'flex' : 'none';
+        });
+      });
+    });
+
+    const toast = document.getElementById('cart-toast');
+    document.querySelectorAll('.add-drink').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const items = addToCart({
+          name: btn.dataset.name,
+          price: parseFloat(btn.dataset.price),
+          sweetness: '75%',
+          ice: 'Less Ice',
+          toppings: ['Brown Sugar Pearls'],
+        });
+        if (chrome.isSoundOn()) chrome.playBubblePop(520, 0.08, 0.08);
+        toast.textContent = `Added "${btn.dataset.name}" to your order (${items.length} cup${items.length === 1 ? '' : 's'} ready).`;
+      });
+    });
+  </script>
+</body>
+</html>

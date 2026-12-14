@@ -1,0 +1,3183 @@
+<!DOCTYPE html>
+<html lang="en" class="locked">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pearl Tea — Uji Matcha &amp; Brown Sugar Pearls, Shaken to Order</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    html.locked {
+      overflow: hidden;
+      height: 100dvh;
+    }
+
+    body.home-body {
+      display: block;
+    }
+
+    #gl {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 1;
+      display: block;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    html:not(.locked) #gl {
+      touch-action: pan-y;
+      cursor: default;
+    }
+
+    #spacer {
+      width: 1px;
+      pointer-events: none;
+      position: relative;
+      z-index: 0;
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: var(--ink);
+      color: var(--stage);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s ease;
+    }
+
+    #loader.fading {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #loader.done {
+      display: none;
+    }
+
+    #loader .loader-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+    }
+
+    .tagline {
+      font-family: 'DMM', monospace;
+      font-weight: 400;
+      font-size: max(11px, calc(15px * var(--s)));
+      letter-spacing: clamp(0.02em, 1vw, 0.12em);
+      color: var(--stage);
+      white-space: nowrap;
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: min(34vmin, 210px);
+      height: min(34vmin, 210px);
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .ring-svg {
+        animation: ring-spin 6s linear infinite;
+      }
+    }
+
+    @keyframes ring-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .ring-text {
+      font-family: 'BSD', sans-serif;
+      font-weight: 900;
+      font-size: 30px;
+      fill: #0E1D15;
+      letter-spacing: 0.02em;
+    }
+
+    #load-pct {
+      position: absolute;
+      font-family: 'BSD', sans-serif;
+      font-weight: 900;
+      font-size: min(6vmin, 38px);
+      line-height: 1;
+      color: #0E1D15;
+      user-select: none;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="home-body">
+  <a class="skip-link visually-hidden" href="#site-footer">Skip to footer &amp; links</a>
+  <h1 class="visually-hidden">Pearl Tea — click the straw or press Enter to punch the seal, then scroll.</h1>
+
+  <header id="bar" class="site-header is-hero-hidden">
+    <div class="header-inner">
+      <a class="site-logo" href="index.html">
+        <svg class="sparkle-icon" viewBox="0 0 16 16" fill="#F5A3B7" aria-hidden="true">
+          <path d="M8 0 C8.96 5.6 10.4 7.04 16 8 C10.4 8.96 8.96 10.4 8 16 C7.04 10.4 5.6 8.96 0 8 C5.6 7.04 7.04 5.6 8 0 Z" />
+        </svg>
+        <span>PEARL TEA</span>
+      </a>
+
+      <span class="header-tagline">MATCHA &amp; BROWN SUGAR PEARLS, SHAKEN TO ORDER</span>
+
+      <nav class="site-nav" aria-label="Primary">
+        <button
+          class="menu-button"
+          type="button"
+          popovertarget="site-menu"
+          popovertargetaction="toggle"
+          aria-controls="site-menu"
+        >
+          <span aria-hidden="true">&#9776;</span>
+          <span>MENU</span>
+        </button>
+
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="index.html" data-page="home">HOME</a></li>
+          <li><a href="menu.html" data-page="menu">MENU</a></li>
+          <li><a href="story.html" data-page="story">OUR STORY</a></li>
+          <li><a href="locations.html" data-page="locations">LOCATIONS</a></li>
+          <li><a href="order.html" data-page="order">ORDER</a></li>
+        </ul>
+
+        <div class="header-actions">
+          <button id="sound-btn" type="button" aria-label="Toggle ambient sound" aria-pressed="false">
+            <svg viewBox="0 0 22 14" fill="#F5A3B7" aria-hidden="true">
+              <rect class="sbar sbar1" x="0" y="5" width="3.5" height="9" rx="1" />
+              <rect class="sbar sbar2" x="6" y="1" width="3.5" height="13" rx="1" />
+              <rect class="sbar sbar3" x="12" y="3" width="3.5" height="11" rx="1" />
+              <rect class="sbar sbar4" x="18" y="6" width="3.5" height="8" rx="1" />
+            </svg>
+          </button>
+          <a class="nav-order-pill" href="order.html" data-order-pill>ORDER NOW</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div id="loader" role="status" aria-label="Loading Pearl Tea experience">
+    <div class="loader-top">
+      <span class="tagline">MATCHA &amp; BROWN SUGAR PEARLS, SHAKEN TO ORDER</span>
+    </div>
+    <div class="ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <path id="ringPath" d="M 100, 100 m -74, 0 a 74,74 0 1,1 148,0 a 74,74 0 1,1 -148,0" />
+        </defs>
+        <text class="ring-text">
+          <textPath href="#ringPath" textLength="462" lengthAdjust="spacing">BREWING UP YOUR BOBA TIME &#10022;</textPath>
+        </text>
+      </svg>
+      <div id="load-pct">0%</div>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="spacer"></div>
+
+  <footer id="site-footer" class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-marquee-word">
+        <span>PEARL TEA</span>
+        <span class="footer-stamp">&#10022; 100% CHEWY · PUNCH &amp; POUR</span>
+      </div>
+
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h2>SMALL-BATCH BOBA</h2>
+          <p>
+            Stone-milled Uji matcha, four-hour kettle brown sugar tapioca pearls, and hand-cut fruit cubes.
+            Sealed tight, punched fresh, shaken to order every day.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h2>EXPLORE</h2>
+          <ul>
+            <li><a href="index.html">Home (3D Pour Experience)</a></li>
+            <li><a href="menu.html">Full Drink &amp; Toppings Menu</a></li>
+            <li><a href="story.html">Our Story &amp; Kettle Craft</a></li>
+            <li><a href="locations.html">Tea Bar Locations &amp; Hours</a></li>
+            <li><a href="order.html">Custom Cup Builder &amp; Order</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h2>HOUSE FAVORITES</h2>
+          <ul>
+            <li><a href="menu.html#signature">Uji Matcha Brown Sugar</a></li>
+            <li><a href="menu.html#clouds">Sakura Lychee Cloud</a></li>
+            <li><a href="menu.html#signature">Hibiscus Berry Taro</a></li>
+            <li><a href="menu.html#toppings">Golden Mango &amp; Taro Cubes</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h2>FRESH BATCH DROPS</h2>
+          <p>Get notified when new seasonal purées &amp; limited cups land.</p>
+          <form id="footer-newsletter" class="footer-form">
+            <label class="visually-hidden" for="footer-email">Email address</label>
+            <input id="footer-email" type="email" placeholder="you@pearltea.club" required />
+            <button type="submit">JOIN</button>
+          </form>
+          <p id="footer-msg" aria-live="polite" style="margin-top:8px; color: var(--ink);"></p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 PEARL TEA CLUB &middot; DAILY 11:00 &ndash; 23:00</span>
+        <span>UJI MATCHA &middot; SAKURA ROSE &middot; WARM TAPIOCA</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { initSiteChrome } from './site.js';
+
+    const chrome = initSiteChrome({ activePage: 'home', heroRevealMode: true });
+
+    const GLB_URL = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261129_065109_ea3a33b2-fe61-4db6-8642-0ed9739c1b04.glb';
+    const TOPPINGS_URL = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261129_065007_1c3bc078-2a1e-4ce0-9b22-bd0d2de8d254.png&w=1024&q=85';
+    const TOPPINGS_FALLBACK_URL = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261129_065007_1c3bc078-2a1e-4ce0-9b22-bd0d2de8d254.png';
+
+    // New Color Combination: Uji Matcha, Midnight Espresso & Sakura Rose
+    const COLORS = {
+      stage: '#0E1D15',
+      ink: '#9FD16B',
+      lilac: '#F5A3B7',
+      cream: '#FAF0E1',
+      pearl: '#1F110A',
+      sec2Text: '#0E1D15',
+      sec2Ghost: '#84B752',
+      sec3Fill: '#6E183F',
+      lidPrint: '#6A9B43',
+      straw: '#F5A3B7',
+      strawInner: '#6E183F',
+      hole: '#3C5C24',
+    };
+
+    const reducedMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = reducedMotionMQ.matches;
+    reducedMotionMQ.addEventListener?.('change', (e) => { reducedMotion = e.matches; });
+
+    // -------------------------------------------------------------------------
+    // Math, Easing & Simplex Noise
+    // -------------------------------------------------------------------------
+    const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const range = (x, a, b, c, d) => c + ((x - a) / (b - a)) * (d - c);
+    const degToRad = (deg) => deg * Math.PI / 180;
+
+    function easeInOutExpo(x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      return x < 0.5 ? Math.pow(2, 20 * x - 10) / 2 : (2 - Math.pow(2, -20 * x + 10)) / 2;
+    }
+    function easeOutCubic(x) {
+      x = clamp(x, 0, 1);
+      return 1 - Math.pow(1 - x, 3);
+    }
+    function easeOutQuart(x) {
+      x = clamp(x, 0, 1);
+      return 1 - Math.pow(1 - x, 4);
+    }
+    function easeOutBack(x) {
+      x = clamp(x, 0, 1);
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    }
+    function easeOutBounce(x) {
+      x = clamp(x, 0, 1);
+      const n1 = 7.5625;
+      const d1 = 2.75;
+      if (x < 1 / d1) return n1 * x * x;
+      if (x < 2 / d1) return n1 * (x -= 1.5 / d1) * x + 0.75;
+      if (x < 2.5 / d1) return n1 * (x -= 2.25 / d1) * x + 0.9375;
+      return n1 * (x -= 2.625 / d1) * x + 0.984375;
+    }
+
+    function cubicBezier(p1x, p1y, p2x, p2y) {
+      const cx = 3 * p1x;
+      const bx = 3 * (p2x - p1x) - cx;
+      const ax = 1 - cx - bx;
+      const cy = 3 * p1y;
+      const by = 3 * (p2y - p1y) - cy;
+      const ay = 1 - cy - by;
+      const sampleX = (t) => ((ax * t + bx) * t + cx) * t;
+      const sampleY = (t) => ((ay * t + by) * t + cy) * t;
+      const sampleDX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+      return (x) => {
+        if (x <= 0) return 0;
+        if (x >= 1) return 1;
+        let t = x;
+        for (let i = 0; i < 6; i++) {
+          const err = sampleX(t) - x;
+          if (Math.abs(err) < 1e-6) return sampleY(t);
+          const d = sampleDX(t);
+          if (Math.abs(d) < 1e-6) break;
+          t -= err / d;
+        }
+        let lo = 0, hi = 1;
+        t = x;
+        for (let i = 0; i < 12; i++) {
+          const v = sampleX(t);
+          if (Math.abs(v - x) < 1e-6) break;
+          if (x > v) lo = t; else hi = t;
+          t = 0.5 * (lo + hi);
+        }
+        return sampleY(t);
+      };
+    }
+
+    function evalTrack(keys, t) {
+      if (t <= keys[0].t) return keys[0].v;
+      for (let i = 0; i < keys.length - 1; i++) {
+        const a = keys[i], b = keys[i + 1];
+        if (t <= b.t) {
+          const u = clamp((t - a.t) / (b.t - a.t), 0, 1);
+          const e = b.ease ? b.ease(u) : u;
+          return lerp(a.v, b.v, e);
+        }
+      }
+      return keys[keys.length - 1].v;
+    }
+
+    const PERM = new Uint8Array(512);
+    (() => {
+      const p = new Uint8Array(256);
+      for (let i = 0; i < 256; i++) p[i] = i;
+      let s = 1337;
+      for (let i = 255; i > 0; i--) {
+        s = (s * 16807) % 2147483647;
+        const j = s % (i + 1);
+        const tmp = p[i]; p[i] = p[j]; p[j] = tmp;
+      }
+      for (let i = 0; i < 512; i++) PERM[i] = p[i & 255];
+    })();
+    const GRAD2 = [[1,1],[-1,1],[1,-1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]];
+    function snoise2D(xin, yin) {
+      const F2 = 0.5 * (Math.sqrt(3) - 1);
+      const G2 = (3 - Math.sqrt(3)) / 6;
+      const s = (xin + yin) * F2;
+      const i = Math.floor(xin + s);
+      const j = Math.floor(yin + s);
+      const t = (i + j) * G2;
+      const x0 = xin - (i - t);
+      const y0 = yin - (j - t);
+      const i1 = x0 > y0 ? 1 : 0;
+      const j1 = x0 > y0 ? 0 : 1;
+      const x1 = x0 - i1 + G2;
+      const y1 = y0 - j1 + G2;
+      const x2 = x0 - 1 + 2 * G2;
+      const y2 = y0 - 1 + 2 * G2;
+      const ii = i & 255, jj = j & 255;
+      let n0 = 0, n1 = 0, n2 = 0;
+      let t0 = 0.5 - x0 * x0 - y0 * y0;
+      if (t0 >= 0) { t0 *= t0; const g = GRAD2[PERM[ii + PERM[jj]] & 7]; n0 = t0 * t0 * (g[0] * x0 + g[1] * y0); }
+      let t1 = 0.5 - x1 * x1 - y1 * y1;
+      if (t1 >= 0) { t1 *= t1; const g = GRAD2[PERM[ii + i1 + PERM[jj + j1]] & 7]; n1 = t1 * t1 * (g[0] * x1 + g[1] * y1); }
+      let t2 = 0.5 - x2 * x2 - y2 * y2;
+      if (t2 >= 0) { t2 *= t2; const g = GRAD2[PERM[ii + 1 + PERM[jj + 1]] & 7]; n2 = t2 * t2 * (g[0] * x2 + g[1] * y2); }
+      return 70 * (n0 + n1 + n2);
+    }
+
+    const GLSL_NOISE = `
+      vec3 mod289_3(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+      vec2 mod289_2(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+      vec3 permute_3(vec3 x) { return mod289_3(((x * 34.0) + 1.0) * x); }
+      float snoise(vec2 v) {
+        const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+        vec2 i = floor(v + dot(v, C.yy));
+        vec2 x0 = v - i + dot(i, C.xx);
+        vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+        vec4 x12 = x0.xyxy + C.xxzz;
+        x12.xy -= i1;
+        i = mod289_2(i);
+        vec3 p = permute_3(permute_3(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+        vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+        m = m * m;
+        m = m * m;
+        vec3 x = 2.0 * fract(p * C.www) - 1.0;
+        vec3 h = abs(x) - 0.5;
+        vec3 ox = floor(x + 0.5);
+        vec3 a0 = x - ox;
+        m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+        vec3 g;
+        g.x = a0.x * x0.x + h.x * x0.y;
+        g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+        return 130.0 * dot(m, g);
+      }
+      float crange(float x, float a, float b, float c, float d) {
+        return mix(c, d, clamp((x - a) / (b - a), 0.0, 1.0));
+      }
+      float rand2(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+      vec2 hash22(vec2 p) {
+        p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+        return fract(sin(p) * 43758.5453);
+      }
+    `;
+
+    // -------------------------------------------------------------------------
+    // Wait for Fonts & Measure BSD Cap Ratio
+    // -------------------------------------------------------------------------
+    await Promise.all([
+      document.fonts.load('900 100px BSD'),
+      document.fonts.load('800 100px BSD'),
+      document.fonts.load('400 20px DMM'),
+    ]);
+
+    function measureCapHeightRatio() {
+      const c = document.createElement('canvas');
+      c.width = 200; c.height = 300;
+      const ctx = c.getContext('2d');
+      ctx.font = '900 200px BSD';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#fff';
+      ctx.fillText('H', 20, 240);
+      const data = ctx.getImageData(0, 0, 200, 300).data;
+      let minY = 300, maxY = 0;
+      for (let y = 0; y < 300; y++) {
+        for (let x = 0; x < 200; x++) {
+          if (data[(y * 200 + x) * 4 + 3] > 20) {
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      return (maxY - minY + 1) / 200;
+    }
+    const BSD_CAP_RATIO = measureCapHeightRatio();
+
+    // -------------------------------------------------------------------------
+    // Canvas Drawing Primitives
+    // -------------------------------------------------------------------------
+    function makeSparklePath(ctx, cx, cy, r) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r);
+      ctx.bezierCurveTo(cx + 0.12 * r, cy - 0.3 * r, cx + 0.3 * r, cy - 0.12 * r, cx + r, cy);
+      ctx.bezierCurveTo(cx + 0.3 * r, cy + 0.12 * r, cx + 0.12 * r, cy + 0.3 * r, cx, cy + r);
+      ctx.bezierCurveTo(cx - 0.12 * r, cy + 0.3 * r, cx - 0.3 * r, cy + 0.12 * r, cx - r, cy);
+      ctx.bezierCurveTo(cx - 0.3 * r, cy - 0.12 * r, cx - 0.12 * r, cy - 0.3 * r, cx, cy - r);
+      ctx.closePath();
+    }
+
+    function buildLidTexture() {
+      const size = 1024;
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = COLORS.cream;
+      ctx.fillRect(0, 0, size, size);
+
+      const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      g.addColorStop(0, 'rgba(255,255,255,0.12)');
+      g.addColorStop(0.55, 'rgba(255,255,255,0)');
+      g.addColorStop(1, 'rgba(14,29,21,0.18)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(106,155,67,0.32)';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([12, 8]);
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size * 0.475, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      const marks = [
+        [-0.02, -0.33, 'sparkle', 0.085],
+        [0.25, -0.24, 'dots', 0.07],
+        [-0.33, -0.12, 'outlined', 0.075],
+        [0.05, -0.05, 'sparkle', 0.06],
+        [0.30, 0.08, 'sparkle', 0.075],
+        [-0.15, 0.12, 'dots', 0.075],
+        [0.12, 0.26, 'sparkle', 0.07],
+        [-0.33, 0.25, 'sparkle', 0.07],
+        [0.33, -0.02, 'outlined', 0.06],
+        [-0.05, 0.38, 'dots', 0.06],
+        [-0.20, -0.30, 'dots', 0.055],
+        [0.18, -0.40, 'outlined', 0.05],
+      ];
+
+      ctx.fillStyle = COLORS.lidPrint;
+      ctx.strokeStyle = COLORS.lidPrint;
+      for (const [mx, my, type, msize] of marks) {
+        const cx = (0.5 + mx) * size;
+        const cy = (0.5 + my) * size;
+        const R = msize * size;
+        if (type === 'sparkle') {
+          makeSparklePath(ctx, cx, cy, R);
+          ctx.fill();
+        } else if (type === 'outlined') {
+          makeSparklePath(ctx, cx, cy, R);
+          ctx.lineWidth = Math.max(3, R * 0.14);
+          ctx.stroke();
+        } else if (type === 'dots') {
+          const pts = [[-0.45, 0.3], [0.45, 0.3], [0, -0.4]];
+          for (const [dx, dy] of pts) {
+            ctx.beginPath();
+            ctx.arc(cx + dx * R, cy + dy * R, 0.42 * R, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    const glyphCache = new Map();
+    function getGlyphData(ch, fontSize = 240, weight = 900) {
+      const key = `${weight}_${fontSize}_${ch}`;
+      if (glyphCache.has(key)) return glyphCache.get(key);
+
+      const cap = fontSize * BSD_CAP_RATIO;
+      const padX = Math.ceil(fontSize * 0.14);
+      const padY = Math.ceil(cap * 0.10);
+
+      const mCanvas = document.createElement('canvas');
+      const mCtx = mCanvas.getContext('2d');
+      mCtx.font = `${weight} ${fontSize}px BSD`;
+      const adv = mCtx.measureText(ch).width;
+
+      const cw = Math.max(4, Math.ceil(adv + padX * 2));
+      const chH = Math.max(4, Math.ceil(cap + padY * 2));
+      const baselineY = padY + cap;
+
+      const cFill = document.createElement('canvas');
+      cFill.width = cw; cFill.height = chH;
+      const fCtx = cFill.getContext('2d');
+      fCtx.font = `${weight} ${fontSize}px BSD`;
+      fCtx.textBaseline = 'alphabetic';
+      fCtx.fillStyle = '#ffffff';
+      fCtx.fillText(ch, padX, baselineY);
+
+      const cStroke = document.createElement('canvas');
+      cStroke.width = cw; cStroke.height = chH;
+      const sCtx = cStroke.getContext('2d');
+      sCtx.font = `${weight} ${fontSize}px BSD`;
+      sCtx.textBaseline = 'alphabetic';
+      sCtx.strokeStyle = '#ffffff';
+      sCtx.lineJoin = 'round';
+      sCtx.lineWidth = 0.07 * fontSize;
+      sCtx.strokeText(ch, padX, baselineY);
+      sCtx.globalCompositeOperation = 'destination-in';
+      sCtx.drawImage(cFill, 0, 0);
+
+      const fd = fCtx.getImageData(0, 0, cw, chH).data;
+      const sd = sCtx.getImageData(0, 0, cw, chH).data;
+      const out = new Uint8Array(cw * chH * 4);
+      for (let i = 0; i < cw * chH; i++) {
+        out[i * 4 + 0] = fd[i * 4 + 3];
+        out[i * 4 + 1] = sd[i * 4 + 3];
+        out[i * 4 + 2] = 0;
+        out[i * 4 + 3] = 255;
+      }
+
+      const tex = new THREE.DataTexture(out, cw, chH, THREE.RGBAFormat);
+      tex.flipY = true;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      tex.needsUpdate = true;
+
+      const info = {
+        tex, cw, chH, cap, adv, padX, padY,
+        aspect: cw / chH,
+        normW: cw / cap,
+        normH: chH / cap,
+        normPadX: padX / cap,
+        normPadY: padY / cap,
+        normAdv: adv / cap,
+      };
+      glyphCache.set(key, info);
+      return info;
+    }
+
+    function measureWordNormalized(word, weight = 900, fontSize = 240) {
+      const c = document.createElement('canvas');
+      const ctx = c.getContext('2d');
+      ctx.font = `${weight} ${fontSize}px BSD`;
+      const cap = fontSize * BSD_CAP_RATIO;
+      const totalPx = ctx.measureText(word).width;
+      const letters = [];
+      let prevW = 0;
+      for (let i = 0; i < word.length; i++) {
+        const subW = ctx.measureText(word.slice(0, i + 1)).width;
+        const kernAdv = subW - prevW;
+        const g = getGlyphData(word[i], fontSize, weight);
+        letters.push({ ch: word[i], g, xStartNorm: prevW / cap, advNorm: kernAdv / cap });
+        prevW = subW;
+      }
+      return { totalNorm: totalPx / cap, letters };
+    }
+
+    function makeCanvasTex(canvas) {
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      return tex;
+    }
+
+    function buildStarburstTexture(rPx, dpr) {
+      const pad = 8;
+      const dim = Math.ceil((rPx * 2 + pad * 2) * dpr);
+      const c = document.createElement('canvas');
+      c.width = dim; c.height = dim;
+      const ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const cx = rPx + pad, cy = rPx + pad;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(degToRad(-8));
+
+      ctx.fillStyle = COLORS.ink;
+      ctx.beginPath();
+      const spikes = 24;
+      for (let i = 0; i < spikes * 2; i++) {
+        const rad = i % 2 === 0 ? rPx : 0.8 * rPx;
+        const a = (i / (spikes * 2)) * Math.PI * 2;
+        const x = Math.cos(a) * rad;
+        const y = Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = COLORS.stage;
+      ctx.font = `900 ${0.46 * rPx}px BSD`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('100%', 0, -0.2 * rPx);
+      ctx.fillText('CHEWY', 0, 0.24 * rPx);
+      ctx.restore();
+
+      return { tex: makeCanvasTex(c), cssW: rPx * 2 + pad * 2, cssH: rPx * 2 + pad * 2 };
+    }
+
+    function buildRingBadgeTexture(rPx, dpr) {
+      const pad = 10;
+      const dim = Math.ceil((rPx * 2 + pad * 2) * dpr);
+      const c = document.createElement('canvas');
+      c.width = dim; c.height = dim;
+      const ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const cx = rPx + pad, cy = rPx + pad;
+
+      ctx.strokeStyle = COLORS.ink;
+      ctx.lineWidth = Math.max(2, 3.2 * (rPx / 88));
+      ctx.beginPath();
+      ctx.arc(cx, cy, rPx, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = COLORS.ink;
+      const dotPts = [[-0.13, 0.06], [0.13, 0.06], [0, -0.16]];
+      for (const [dx, dy] of dotPts) {
+        ctx.beginPath();
+        ctx.arc(cx + dx * rPx, cy + dy * rPx, 0.13 * rPx, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const str = 'UJI MATCHA \u2726 UJI MATCHA \u2726 ';
+      const fontSz = 0.27 * rPx;
+      ctx.font = `800 ${fontSz}px BSD`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const textR = 0.74 * rPx;
+      const widths = [...str].map(ch => ctx.measureText(ch).width);
+      const totalW = widths.reduce((a, b) => a + b, 0);
+      let angle = -Math.PI / 2;
+      for (let i = 0; i < str.length; i++) {
+        const w = widths[i];
+        const da = (w / totalW) * Math.PI * 2;
+        const midA = angle + da * 0.5;
+        ctx.save();
+        ctx.translate(cx + Math.cos(midA) * textR, cy + Math.sin(midA) * textR);
+        ctx.rotate(midA + Math.PI / 2);
+        ctx.fillText(str[i], 0, 0);
+        ctx.restore();
+        angle += da;
+      }
+
+      return { tex: makeCanvasTex(c), cssW: rPx * 2 + pad * 2, cssH: rPx * 2 + pad * 2 };
+    }
+
+    function buildCurvedTextTexture(rPx, fontSz, dpr) {
+      const pad = fontSz * 1.4;
+      const cssW = rPx * 2 + pad * 2;
+      const dim = Math.ceil(cssW * dpr);
+      const c = document.createElement('canvas');
+      c.width = dim; c.height = dim;
+      const ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const cx = cssW / 2, cy = cssW / 2;
+
+      const str = 'SLURP RESPONSIBLY';
+      ctx.fillStyle = COLORS.ink;
+      ctx.font = `800 ${fontSz}px BSD`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const gap = 0.06 * fontSz;
+      const widths = [...str].map(ch => ctx.measureText(ch).width + gap);
+      const totalW = widths.reduce((a, b) => a + b, 0) - gap;
+      const totalAngle = totalW / rPx;
+
+      let a = Math.PI / 2 + totalAngle / 2;
+      for (let i = 0; i < str.length; i++) {
+        const w = widths[i] - (i === str.length - 1 ? 0 : gap);
+        const da = widths[i] / rPx;
+        const midA = a - (w / rPx) * 0.5;
+        ctx.save();
+        ctx.translate(cx + Math.cos(midA) * rPx, cy + Math.sin(midA) * rPx);
+        ctx.rotate(midA - Math.PI / 2);
+        ctx.fillText(str[i], 0, 0);
+        ctx.restore();
+        a -= da;
+      }
+
+      return { tex: makeCanvasTex(c), cssW, cssH: cssW };
+    }
+
+    function buildTagTexture(w, h, text, dpr) {
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(w * dpr);
+      c.height = Math.ceil(h * dpr);
+      const ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = COLORS.ink;
+      ctx.fillRect(0, 0, w, h);
+
+      const fontSz = 0.58 * h;
+      const tracking = 0.02 * h;
+      ctx.fillStyle = COLORS.stage;
+      ctx.font = `800 ${fontSz}px BSD`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+
+      const chars = [...text];
+      const widths = chars.map(ch => ctx.measureText(ch).width);
+      const totalW = widths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, chars.length - 1);
+      let x = (w - totalW) / 2;
+      const y = h * 0.54;
+      for (let i = 0; i < chars.length; i++) {
+        ctx.fillText(chars[i], x, y);
+        x += widths[i] + tracking;
+      }
+      return { tex: makeCanvasTex(c), cssW: w, cssH: h };
+    }
+
+    function buildEyesTexture(scale, dpr) {
+      const cssW = 90 * scale, cssH = 44 * scale;
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(cssW * dpr);
+      c.height = Math.ceil(cssH * dpr);
+      const ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.strokeStyle = COLORS.ink;
+      ctx.fillStyle = COLORS.ink;
+      ctx.lineWidth = Math.max(2, 5 * scale);
+      ctx.lineCap = 'round';
+
+      const cy = cssH / 2;
+      const ex1 = cssW * 0.44;
+      const ex2 = cssW * 0.78;
+      const rxExact = 8.5 * scale, ryExact = 13 * scale;
+      const prx = 4 * scale, pry = 5.5 * scale;
+      for (const ex of [ex1, ex2]) {
+        ctx.beginPath();
+        ctx.ellipse(ex, cy, rxExact, ryExact, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(ex + 2.2 * scale, cy + 2.8 * scale, prx, pry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.lineWidth = Math.max(2, 3.5 * scale);
+      ctx.beginPath();
+      ctx.moveTo(10 * scale, cy - 8 * scale);
+      ctx.lineTo(22 * scale, cy - 3 * scale);
+      ctx.moveTo(7 * scale, cy + 5 * scale);
+      ctx.lineTo(19 * scale, cy + 6 * scale);
+      ctx.stroke();
+
+      return { tex: makeCanvasTex(c), cssW, cssH };
+    }
+
+    function buildSmileyTexture(rPx, dpr) {
+      const pad = 8;
+      const cssW = rPx * 2 + pad * 2;
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(cssW * dpr);
+      c.height = Math.ceil(cssW * dpr);
+      const ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const cx = cssW / 2, cy = cssW / 2;
+      const sw = Math.max(3, 0.085 * rPx);
+      ctx.strokeStyle = COLORS.ink;
+      ctx.fillStyle = COLORS.ink;
+      ctx.lineWidth = sw;
+      ctx.lineCap = 'round';
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, rPx - sw / 2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(cx - 0.30 * rPx, cy - 0.20 * rPx, 0.07 * rPx, 0.13 * rPx, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx + 0.30 * rPx, cy - 0.20 * rPx, 0.07 * rPx, 0.13 * rPx, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy + 0.04 * rPx, 0.50 * rPx, 0.18 * Math.PI, 0.82 * Math.PI);
+      ctx.stroke();
+
+      return { tex: makeCanvasTex(c), cssW, cssH: cssW };
+    }
+
+    function buildStarClusterTexture(s, dpr) {
+      const cssW = 90 * s, cssH = 90 * s;
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(cssW * dpr);
+      c.height = Math.ceil(cssH * dpr);
+      const ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const cx = cssW / 2, cy = cssH / 2;
+
+      ctx.fillStyle = COLORS.lilac;
+      makeSparklePath(ctx, cx, cy, 22 * s);
+      ctx.fill();
+      makeSparklePath(ctx, cx + 26 * s, cy - 24 * s, 11 * s);
+      ctx.fill();
+
+      ctx.strokeStyle = COLORS.ink;
+      ctx.lineWidth = Math.max(2, 3.2 * s);
+      ctx.lineCap = 'round';
+      const px = cx - 24 * s, py = cy + 26 * s, pr = 8 * s;
+      ctx.beginPath();
+      ctx.moveTo(px - pr, py); ctx.lineTo(px + pr, py);
+      ctx.moveTo(px, py - pr); ctx.lineTo(px, py + pr);
+      ctx.stroke();
+
+      return { tex: makeCanvasTex(c), cssW, cssH };
+    }
+
+    function resampleCatmullRom(pts, count = 220) {
+      const vecs = pts.map(([x, y]) => new THREE.Vector2(x, y));
+      const curve = new THREE.SplineCurve(vecs);
+      return curve.getPoints(count - 1);
+    }
+
+    function buildDrawOnStroke(rawPts, strokeWidth, hasArrow, arrowLen, dpr) {
+      const pts = resampleCatmullRom(rawPts, 220);
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const p of pts) {
+        if (p.x < minX) minX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y > maxY) maxY = p.y;
+      }
+      const pad = strokeWidth * 2 + (hasArrow ? arrowLen : 4);
+      const cssW = Math.ceil(maxX - minX + pad * 2);
+      const cssH = Math.ceil(maxY - minY + pad * 2);
+      const ox = -minX + pad;
+      const oy = -minY + pad;
+
+      const c = document.createElement('canvas');
+      c.width = Math.max(4, Math.ceil(cssW * dpr));
+      c.height = Math.max(4, Math.ceil(cssH * dpr));
+      const ctx = c.getContext('2d');
+      const tex = makeCanvasTex(c);
+
+      let lastP = -1;
+      function draw(progress) {
+        const p = clamp(progress, 0, 1);
+        if (Math.abs(p - lastP) < 0.002 && !(p === 0 && lastP !== 0) && !(p === 1 && lastP !== 1)) return;
+        lastP = p;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, c.width, c.height);
+        if (p <= 0.002) { tex.needsUpdate = true; return; }
+        ctx.scale(dpr, dpr);
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = strokeWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const n = Math.max(2, Math.floor(p * pts.length));
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x + ox, pts[0].y + oy);
+        for (let i = 1; i < n; i++) {
+          ctx.lineTo(pts[i].x + ox, pts[i].y + oy);
+        }
+        ctx.stroke();
+
+        if (hasArrow && p > 0.97) {
+          const tip = pts[pts.length - 1];
+          const prev = pts[pts.length - 5];
+          const ang = Math.atan2(tip.y - prev.y, tip.x - prev.x);
+          ctx.beginPath();
+          ctx.moveTo(tip.x + ox - Math.cos(ang - 0.55) * arrowLen, tip.y + oy - Math.sin(ang - 0.55) * arrowLen);
+          ctx.lineTo(tip.x + ox, tip.y + oy);
+          ctx.lineTo(tip.x + ox - Math.cos(ang + 0.55) * arrowLen, tip.y + oy - Math.sin(ang + 0.55) * arrowLen);
+          ctx.stroke();
+        }
+        tex.needsUpdate = true;
+      }
+
+      draw(0);
+      return { tex, cssW, cssH, centerX: (minX + maxX) * 0.5, centerY: (minY + maxY) * 0.5, draw };
+    }
+
+    function buildIconTexture(kind, size, color, dpr) {
+      const pad = 6;
+      const css = size + pad * 2;
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(css * dpr);
+      c.height = Math.ceil(css * dpr);
+      const ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const cx = css / 2, cy = css / 2, r = size * 0.48;
+      ctx.fillStyle = color;
+      ctx.strokeStyle = color;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (kind === 'sparkle') {
+        makeSparklePath(ctx, cx, cy, r);
+        ctx.fill();
+      } else if (kind === 'outlinedStar') {
+        makeSparklePath(ctx, cx, cy, r * 0.92);
+        ctx.lineWidth = Math.max(2, size * 0.08);
+        ctx.stroke();
+      } else if (kind === 'plus') {
+        ctx.lineWidth = Math.max(2.5, size * 0.18);
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.85, cy); ctx.lineTo(cx + r * 0.85, cy);
+        ctx.moveTo(cx, cy - r * 0.85); ctx.lineTo(cx, cy + r * 0.85);
+        ctx.stroke();
+      } else if (kind === 'asterisk') {
+        ctx.lineWidth = Math.max(2, size * 0.14);
+        for (let k = 0; k < 3; k++) {
+          const a = (k * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.moveTo(cx - Math.cos(a) * r * 0.85, cy - Math.sin(a) * r * 0.85);
+          ctx.lineTo(cx + Math.cos(a) * r * 0.85, cy + Math.sin(a) * r * 0.85);
+          ctx.stroke();
+        }
+      } else if (kind === 'lightning') {
+        ctx.beginPath();
+        ctx.moveTo(cx + r * 0.15, cy - r);
+        ctx.lineTo(cx - r * 0.55, cy + r * 0.08);
+        ctx.lineTo(cx - r * 0.02, cy + r * 0.08);
+        ctx.lineTo(cx - r * 0.18, cy + r);
+        ctx.lineTo(cx + r * 0.55, cy - r * 0.08);
+        ctx.lineTo(cx + r * 0.02, cy - r * 0.08);
+        ctx.closePath();
+        ctx.fill();
+      } else if (kind === 'smiley') {
+        const sw = Math.max(3, 0.085 * r);
+        ctx.lineWidth = sw;
+        ctx.beginPath(); ctx.arc(cx, cy, r - sw / 2, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx - 0.3 * r, cy - 0.2 * r, 0.07 * r, 0.13 * r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 0.3 * r, cy - 0.2 * r, 0.07 * r, 0.13 * r, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy + 0.04 * r, 0.5 * r, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
+      } else if (kind === 'flower') {
+        for (let k = 0; k < 5; k++) {
+          const a = (k / 5) * Math.PI * 2 - Math.PI / 2;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(a) * r * 0.48, cy + Math.sin(a) * r * 0.48, r * 0.34, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+      } else if (kind === 'squiggle') {
+        ctx.lineWidth = Math.max(2.5, size * 0.11);
+        ctx.beginPath();
+        for (let i = 0; i <= 24; i++) {
+          const t = i / 24;
+          const x = cx - r * 0.85 + t * r * 1.7;
+          const y = cy + Math.sin(t * Math.PI * 3) * r * 0.35;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      } else if (kind === 'threePearls') {
+        const pts = [[-0.42, 0.28], [0.42, 0.28], [0, -0.36]];
+        for (const [dx, dy] of pts) {
+          ctx.beginPath();
+          ctx.arc(cx + dx * r, cy + dy * r, 0.33 * r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (kind === 'cup') {
+        ctx.lineWidth = Math.max(2, size * 0.08);
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.48, cy - r * 0.25);
+        ctx.lineTo(cx + r * 0.48, cy - r * 0.25);
+        ctx.lineTo(cx + r * 0.32, cy + r * 0.78);
+        ctx.lineTo(cx - r * 0.32, cy + r * 0.78);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.56, cy - r * 0.25);
+        ctx.lineTo(cx + r * 0.56, cy - r * 0.25);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r * 0.25);
+        ctx.lineTo(cx + r * 0.22, cy - r * 0.88);
+        ctx.stroke();
+      }
+
+      return { tex: makeCanvasTex(c), cssW: css, cssH: css };
+    }
+
+    function buildEdgeLabelTexture(text, color, fontSz, rotatedDir, dpr) {
+      const c = document.createElement('canvas');
+      const ctx = c.getContext('2d');
+      ctx.font = `400 ${fontSz}px DMM`;
+      const tracking = 0.08 * fontSz;
+      const chars = [...text];
+      const widths = chars.map(ch => ctx.measureText(ch).width);
+      const totalLen = widths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, chars.length - 1);
+      const pad = 6;
+      const cssW = Math.ceil(fontSz * 1.4 + pad * 2);
+      const cssH = Math.ceil(totalLen + pad * 2);
+      c.width = Math.ceil(cssW * dpr);
+      c.height = Math.ceil(cssH * dpr);
+
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = color;
+      ctx.font = `400 ${fontSz}px DMM`;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+
+      ctx.save();
+      if (rotatedDir === 'ccw') {
+        ctx.translate(cssW / 2, cssH - pad);
+        ctx.rotate(-Math.PI / 2);
+      } else {
+        ctx.translate(cssW / 2, pad);
+        ctx.rotate(Math.PI / 2);
+      }
+      let x = 0;
+      for (let i = 0; i < chars.length; i++) {
+        ctx.fillText(chars[i], x, 0);
+        x += widths[i] + tracking;
+      }
+      ctx.restore();
+
+      return { tex: makeCanvasTex(c), cssW, cssH };
+    }
+
+    // -------------------------------------------------------------------------
+    // Renderer & Render Targets
+    // -------------------------------------------------------------------------
+    const canvas = document.getElementById('gl');
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: false,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    renderer.autoClear = false;
+    renderer.setClearColor(new THREE.Color(COLORS.stage), 1);
+
+    function makeRT(w, h) {
+      return new THREE.WebGLRenderTarget(Math.max(2, w), Math.max(2, h), {
+        type: THREE.HalfFloatType,
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        depthBuffer: true,
+        stencilBuffer: false,
+      });
+    }
+
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    let rtHero = makeRT(W * dpr, H * dpr);
+    let rtView0 = makeRT(W * dpr, H * dpr);
+    let rtSec2Raw = makeRT(W * dpr, H * dpr);
+    let rtView1 = makeRT(W * dpr, H * dpr);
+    let rtView2 = makeRT(W * dpr, H * dpr);
+    let rtLiqRaw = makeRT(W * dpr * 0.3, H * dpr * 0.3);
+    let rtLiqTemp = makeRT(W * dpr * 0.3, H * dpr * 0.3);
+    let rtLiqBlur = makeRT(W * dpr * 0.3, H * dpr * 0.3);
+    let rtPearls = makeRT(W * dpr * 0.5, H * dpr * 0.5);
+    let rtTrailA = makeRT(160, Math.max(2, Math.round(160 * H / W)));
+    let rtTrailB = makeRT(160, Math.max(2, Math.round(160 * H / W)));
+
+    const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const fsGeo = new THREE.PlaneGeometry(2, 2);
+
+    // -------------------------------------------------------------------------
+    // 3D Boba Cup Scene
+    // -------------------------------------------------------------------------
+    const cupScene = new THREE.Scene();
+    const pmremGen = new THREE.PMREMGenerator(renderer);
+    const envTex = pmremGen.fromScene(new RoomEnvironment(), 0.04).texture;
+    cupScene.environment = envTex;
+    cupScene.environmentIntensity = 0.55;
+
+    const cupCam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+
+    const hemiLight = new THREE.HemisphereLight('#FFF4E6', '#1F3A28', 0.55);
+    cupScene.add(hemiLight);
+    const dirLight1 = new THREE.DirectionalLight('#ffffff', 1.1);
+    dirLight1.position.set(-3, 4, 6);
+    cupScene.add(dirLight1);
+    const dirLight2 = new THREE.DirectionalLight('#FFD6E3', 0.6);
+    dirLight2.position.set(4, -2, 3);
+    cupScene.add(dirLight2);
+
+    const cupWrapper = new THREE.Group();
+    const cupGroup = new THREE.Group();
+    const cupPivot = new THREE.Group();
+    cupPivot.rotation.x = Math.PI / 2;
+    cupWrapper.add(cupGroup);
+    cupGroup.add(cupPivot);
+    cupScene.add(cupWrapper);
+
+    let cupScaleBase = 1;
+    let lidR = 0.5;
+    let strawLength = 0.65;
+    let strawAxis = new THREE.Group();
+    let strawMeshGroup = new THREE.Group();
+    let punctureHoleMesh = null;
+    let cupReady = false;
+    let toppingsReady = false;
+
+    const lidTex = buildLidTexture();
+
+    const loaderEl = document.getElementById('loader');
+    const loadPctEl = document.getElementById('load-pct');
+    const barEl = document.getElementById('bar');
+
+    let glbProgress = 0;
+    let displayPct = 0;
+    let bothReadyTime = null;
+    let introStarted = false;
+    let introStartTime = 0;
+    let loaderFinished = false;
+
+    const toppingsImg = new Image();
+    toppingsImg.crossOrigin = 'anonymous';
+    const toppingsTex = new THREE.Texture();
+    toppingsTex.colorSpace = THREE.SRGBColorSpace;
+    toppingsTex.minFilter = THREE.LinearFilter;
+    toppingsTex.magFilter = THREE.LinearFilter;
+
+    function loadToppings(url, isFallback = false) {
+      toppingsImg.onload = () => {
+        toppingsTex.image = toppingsImg;
+        toppingsTex.needsUpdate = true;
+        toppingsReady = true;
+      };
+      toppingsImg.onerror = () => {
+        if (!isFallback) loadToppings(TOPPINGS_FALLBACK_URL, true);
+        else toppingsReady = true;
+      };
+      toppingsImg.src = url;
+    }
+    loadToppings(TOPPINGS_URL);
+
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.load(
+      GLB_URL,
+      (gltf) => {
+        const model = gltf.scene;
+        model.traverse((obj) => {
+          if (obj.isMesh && obj.material) {
+            obj.material.roughness = 0.32;
+            obj.material.metalness = 0;
+            obj.material.envMapIntensity = 0.9;
+            obj.material.needsUpdate = true;
+          }
+        });
+
+        const box = new THREE.Box3().setFromObject(model);
+        const center = new THREE.Vector3();
+        const size = new THREE.Vector3();
+        box.getCenter(center);
+        box.getSize(size);
+
+        model.position.set(-center.x, -box.max.y, -center.z);
+        cupPivot.add(model);
+
+        lidR = 0.5 * Math.max(size.x, size.z) * 0.985;
+        strawLength = 1.3 * lidR;
+
+        const decalGeo = new THREE.CircleGeometry(0.965 * lidR, 64);
+        const decalMat = new THREE.MeshStandardMaterial({
+          map: lidTex,
+          roughness: 0.55,
+          metalness: 0,
+          envMapIntensity: 0.35,
+          color: new THREE.Color(0.86, 0.84, 0.8),
+        });
+        const decalMesh = new THREE.Mesh(decalGeo, decalMat);
+        decalMesh.rotation.x = -Math.PI / 2;
+        decalMesh.position.y = 0.004 * lidR;
+        cupPivot.add(decalMesh);
+
+        const holeGeo = new THREE.CircleGeometry(0.16 * lidR, 48);
+        const holeMat = new THREE.MeshBasicMaterial({ color: COLORS.hole });
+        punctureHoleMesh = new THREE.Mesh(holeGeo, holeMat);
+        punctureHoleMesh.rotation.x = -Math.PI / 2;
+        punctureHoleMesh.position.y = 0.006 * lidR;
+        punctureHoleMesh.scale.setScalar(0.0001);
+        punctureHoleMesh.visible = false;
+        cupPivot.add(punctureHoleMesh);
+
+        const strawR = 0.113 * lidR;
+        strawAxis.rotation.y = 0.2 * Math.PI;
+        strawAxis.position.set(0, 0.005 * lidR, 0);
+        cupPivot.add(strawAxis);
+
+        const outerGeo = new THREE.CylinderGeometry(strawR, strawR, strawLength, 36, 1, true);
+        outerGeo.translate(0, strawLength / 2, 0);
+        const outerMat = new THREE.MeshPhysicalMaterial({
+          color: COLORS.straw,
+          roughness: 0.3,
+          metalness: 0,
+          clearcoat: 0.6,
+          side: THREE.FrontSide,
+        });
+        const outerCyl = new THREE.Mesh(outerGeo, outerMat);
+
+        const innerWallGeo = new THREE.CylinderGeometry(strawR * 0.96, strawR * 0.96, strawLength, 32, 1, true);
+        innerWallGeo.translate(0, strawLength / 2, 0);
+        const innerMat = new THREE.MeshStandardMaterial({
+          color: COLORS.strawInner,
+          roughness: 0.85,
+          side: THREE.BackSide,
+        });
+        const innerCyl = new THREE.Mesh(innerWallGeo, innerMat);
+
+        const innerDiscGeo = new THREE.CircleGeometry(strawR * 0.96, 32);
+        const innerDisc = new THREE.Mesh(innerDiscGeo, new THREE.MeshBasicMaterial({ color: COLORS.strawInner }));
+        innerDisc.rotation.x = -Math.PI / 2;
+        innerDisc.position.y = strawLength * 0.55;
+
+        const lipGeo = new THREE.TorusGeometry(strawR * 0.98, strawR * 0.06, 12, 36);
+        const lipMesh = new THREE.Mesh(lipGeo, outerMat);
+        lipMesh.rotation.x = Math.PI / 2;
+        lipMesh.position.y = strawLength;
+
+        strawMeshGroup.add(outerCyl, innerCyl, innerDisc, lipMesh);
+        strawMeshGroup.rotation.z = -degToRad(80);
+        strawAxis.add(strawMeshGroup);
+
+        glbProgress = 1;
+        cupReady = true;
+        updateCupProjection();
+      },
+      (xhr) => {
+        if (xhr.lengthComputable && xhr.total > 0) {
+          glbProgress = clamp(xhr.loaded / xhr.total, 0, 1);
+        } else {
+          glbProgress = Math.min(0.85, glbProgress + 0.05);
+        }
+      },
+      () => {
+        cupReady = true;
+        glbProgress = 1;
+      }
+    );
+
+    // -------------------------------------------------------------------------
+    // Layout & Scroll Model
+    // -------------------------------------------------------------------------
+    let layout = {};
+    const spacerEl = document.getElementById('spacer');
+
+    function computeLayout() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isPortrait = W / H < 0.82;
+      const isPhone = window.matchMedia('(pointer: coarse)').matches && Math.min(W, H) < 600;
+      const s = isPortrait ? Math.min(W / 390, H / 844) : Math.min(W / 1440, H / 900);
+      const sBar = Math.min(W / 1440, H / 900);
+      document.documentElement.style.setProperty('--s', String(sBar));
+
+      const ox = isPortrait ? (W - 390 * s) / 2 : 0;
+      const oy = isPortrait ? (H - 844 * s) / 2 : 0;
+
+      function mapX(x) {
+        if (isPortrait) return ox + x * s;
+        if (x < 360) return x * s;
+        if (x > 1080) return W - (1440 - x) * s;
+        return W / 2 + (x - 720) * s;
+      }
+      function mapY(y) {
+        if (isPortrait) return oy + y * s;
+        if (y < 180) return y * s;
+        if (y > 720) return H - (900 - y) * s;
+        return H / 2 + (y - 450) * s;
+      }
+
+      const h0 = 1.3 * 1.05 * H;
+      const h1 = (isPhone ? 1.8 : 5.8) * 1.05 * H;
+      const h2 = 4.5 * 1.05 * H;
+      const starts = [0, h0, h0 + h1];
+      const heights = [h0, h1, h2];
+      spacerEl.style.height = Math.round(h0 + h1 + h2) + 'px';
+
+      const cupX = mapX(isPortrait ? 195 : 718);
+      const cupY = mapY(isPortrait ? 398 : 388);
+      const cupD = (isPortrait ? 250 : 398) * s;
+
+      return { W, H, dpr, s, sBar, isPortrait, isPhone, ox, oy, mapX, mapY, starts, heights, cupX, cupY, cupD };
+    }
+
+    // -------------------------------------------------------------------------
+    // Hero 2D Sticker & Title Scenes
+    // -------------------------------------------------------------------------
+    const orthoCam = new THREE.OrthographicCamera(0, W, H, 0, -1000, 1000);
+    const hero2DScene = new THREE.Scene();
+    const heroPostCupScene = new THREE.Scene();
+    const heroIconsGroup = new THREE.Group();
+    const heroStickerGroup = new THREE.Group();
+    const heroPostStickerGroup = new THREE.Group();
+    const heroTitlesRoot = new THREE.Group();
+    const heroTitlesInner = new THREE.Group();
+    heroTitlesRoot.add(heroTitlesInner);
+    hero2DScene.add(heroIconsGroup, heroStickerGroup, heroTitlesRoot);
+    heroPostCupScene.add(heroPostStickerGroup);
+
+    let titleLetterUniforms = [];
+    let heroRefs = {};
+    let driftingHeroIcons = [];
+
+    function createTitleWordMeshes(word, capPx, weight, shaderOpts) {
+      const { totalNorm, letters } = measureWordNormalized(word, weight, 240);
+      const naturalLen = totalNorm * capPx;
+      const group = new THREE.Group();
+      const letterMeshes = [];
+
+      const n = letters.length;
+      for (let i = 0; i < n; i++) {
+        const L = letters[i];
+        const g = L.g;
+        const geo = new THREE.PlaneGeometry(g.normW * capPx, g.normH * capPx);
+        geo.translate((g.normW * 0.5 - g.normPadX) * capPx, -0.5 * capPx, 0);
+
+        const u = {
+          uGlyph: { value: g.tex },
+          uTrail: { value: rtTrailA.texture },
+          uFizzTex: { value: rtPearls.texture },
+          uColor: { value: new THREE.Color(COLORS.ink) },
+          uScreenSize: { value: new THREE.Vector2(W, H) },
+          uCap: { value: capPx },
+          uA: { value: 0 },
+          uB: { value: 0 },
+          uLi: { value: (i + 1) / n },
+          uHard: { value: shaderOpts.hard ?? 0.35 },
+        };
+        titleLetterUniforms.push(u);
+
+        const mat = new THREE.ShaderMaterial({
+          uniforms: u,
+          transparent: true,
+          depthTest: false,
+          depthWrite: false,
+          vertexShader: `
+            uniform float uCap;
+            uniform float uA;
+            uniform float uB;
+            uniform float uLi;
+            varying vec2 vUv;
+            varying float vLocalY;
+
+            float crange(float x, float a, float b, float c, float d) {
+              return mix(c, d, clamp((x - a) / (b - a), 0.0, 1.0));
+            }
+            float rangeTransition(float t, float x, float pad) {
+              float tr = crange(t, 0.0, 1.0, -pad, 1.0 + pad);
+              return crange(x, tr - pad, tr + pad, 1.0, 0.0);
+            }
+
+            void main() {
+              vUv = uv;
+              vec3 pos = position;
+              float off = -(1.0 - rangeTransition(uA, uLi, 1.4)) * 1.2 * uCap
+                        + 0.3 * uA * uCap
+                        - rangeTransition(uB, uLi, 1.2) * 0.3 * uCap;
+              pos.y += off;
+              vLocalY = pos.y;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform sampler2D uGlyph;
+            uniform sampler2D uTrail;
+            uniform sampler2D uFizzTex;
+            uniform vec3 uColor;
+            uniform vec2 uScreenSize;
+            uniform float uCap;
+            uniform float uHard;
+            varying vec2 vUv;
+            varying float vLocalY;
+
+            void main() {
+              if (vLocalY < -1.06 * uCap) discard;
+              vec2 gSample = texture2D(uGlyph, vUv).rg;
+              float fill = gSample.r;
+              if (fill < 0.01) discard;
+              float stroke = gSample.g;
+
+              vec2 suv = clamp(gl_FragCoord.xy / uScreenSize, 0.0, 1.0);
+              float trail = clamp(texture2D(uTrail, suv).g, 0.0, 1.0);
+              float pearlHighlight = texture2D(uFizzTex, suv).g;
+
+              float alpha = fill * (1.0 - smoothstep(0.9, 1.0, trail - stroke))
+                          + (smoothstep(0.99, 1.0, trail) - smoothstep(0.79, 0.8, trail)) * fill
+                          + pearlHighlight * uHard * fill;
+              alpha = clamp(alpha, 0.0, 1.0);
+              if (alpha < 0.01) discard;
+              gl_FragColor = vec4(uColor, alpha);
+            }
+          `,
+        });
+
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.x = L.xStartNorm * capPx;
+        group.add(mesh);
+        letterMeshes.push({ mesh, u });
+      }
+      return { group, naturalLen, letterMeshes };
+    }
+
+    function makeSpriteMesh(texInfo, xFromLeft, yFromTop, z = 0) {
+      const geo = new THREE.PlaneGeometry(texInfo.cssW, texInfo.cssH);
+      const mat = new THREE.MeshBasicMaterial({
+        map: texInfo.tex,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(xFromLeft, H - yFromTop, z);
+      return mesh;
+    }
+
+    function clearGroup(grp) {
+      while (grp.children.length) {
+        const ch = grp.children[0];
+        grp.remove(ch);
+        if (ch.geometry) ch.geometry.dispose();
+        if (ch.material) {
+          if (ch.material.map && ch.material.map.dispose && !ch.material.uniforms) ch.material.map.dispose();
+          ch.material.dispose();
+        }
+        if (ch.children && ch.children.length) clearGroup(ch);
+      }
+    }
+
+    function rebuildHero2D() {
+      clearGroup(heroIconsGroup);
+      clearGroup(heroStickerGroup);
+      clearGroup(heroPostStickerGroup);
+      clearGroup(heroTitlesInner);
+      titleLetterUniforms = [];
+      driftingHeroIcons = [];
+      heroRefs = {};
+
+      const { s, isPortrait, mapX, mapY } = layout;
+      const physW = W * dpr, physH = H * dpr;
+
+      const iconSpecs = [
+        ['lightning', 70, COLORS.ink],
+        ['plus', 20, COLORS.lilac],
+        ['sparkle', 50, COLORS.lilac],
+        ['asterisk', 20, COLORS.lilac],
+        ['sparkle', 20, COLORS.lilac],
+        ['sparkle', 20, COLORS.lilac],
+        ['plus', 20, COLORS.lilac],
+        ['sparkle', 50, COLORS.lilac],
+        ['smiley', 70, COLORS.ink],
+      ];
+      for (let i = 0; i < iconSpecs.length; i++) {
+        const [kind, sz, col] = iconSpecs[i];
+        const info = buildIconTexture(kind, sz * Math.max(0.75, s), col, dpr);
+        const mesh = makeSpriteMesh(info, Math.random() * W, Math.random() * H, -10);
+        mesh.rotation.z = Math.random() * Math.PI * 2;
+        heroIconsGroup.add(mesh);
+        driftingHeroIcons.push({
+          mesh, size: info.cssH,
+          rand: 0.35 + Math.random() * 0.9,
+          yScreen: Math.random() * H,
+          xScreen: Math.random() * W,
+        });
+      }
+
+      if (!isPortrait) {
+        const pearlCap = 233 * s;
+        const pearlTargetLen = 542 * s;
+        const pearlBuilt = createTitleWordMeshes('PEARL', pearlCap, 900, { hard: 0.35 });
+        pearlBuilt.group.scale.x = Math.min(1, pearlTargetLen / pearlBuilt.naturalLen);
+        pearlBuilt.group.rotation.z = Math.PI / 2;
+        pearlBuilt.group.position.set(mapX(35), H - (mapY(401) + pearlTargetLen * 0.5), 0);
+        heroTitlesInner.add(pearlBuilt.group);
+
+        const teaCap = 228 * s;
+        const teaTargetLen = 347 * s;
+        const teaBuilt = createTitleWordMeshes('TEA', teaCap, 900, { hard: 0.35 });
+        teaBuilt.group.scale.x = Math.min(1, teaTargetLen / teaBuilt.naturalLen);
+        teaBuilt.group.rotation.z = -Math.PI / 2;
+        teaBuilt.group.position.set(mapX(1415), H - (mapY(421.5) - teaTargetLen * 0.5), 0);
+        heroTitlesInner.add(teaBuilt.group);
+
+        heroRefs.pearlLetters = pearlBuilt.letterMeshes;
+        heroRefs.teaLetters = teaBuilt.letterMeshes;
+      } else {
+        const pearlCap = 152 * s;
+        const pearlBuilt = createTitleWordMeshes('PEARL', pearlCap, 900, { hard: 0.35 });
+        pearlBuilt.group.scale.x = Math.min(1, (350 * s) / pearlBuilt.naturalLen);
+        pearlBuilt.group.position.set(mapX(20), H - mapY(60), 0);
+        heroTitlesInner.add(pearlBuilt.group);
+
+        const teaCap = 130 * s;
+        const teaBuilt = createTitleWordMeshes('TEA', teaCap, 900, { hard: 0.35 });
+        teaBuilt.group.scale.x = Math.min(1, (192 * s) / teaBuilt.naturalLen);
+        const actualTeaW = teaBuilt.naturalLen * teaBuilt.group.scale.x;
+        teaBuilt.group.position.set(mapX(370) - actualTeaW, H - mapY(582), 0);
+        heroTitlesInner.add(teaBuilt.group);
+
+        heroRefs.pearlLetters = pearlBuilt.letterMeshes;
+        heroRefs.teaLetters = teaBuilt.letterMeshes;
+      }
+
+      for (const item of titleLetterUniforms) {
+        item.uScreenSize.value.set(physW, physH);
+      }
+
+      const sbR = (isPortrait ? 46 : 90) * s;
+      const sbInfo = buildStarburstTexture(sbR, dpr);
+      const sbMesh = makeSpriteMesh(sbInfo, mapX(isPortrait ? 322 : 430), mapY(isPortrait ? 262 : 185), 2);
+      heroStickerGroup.add(sbMesh);
+      heroRefs.starburst = { mesh: sbMesh, baseRot: 0 };
+
+      if (!isPortrait) {
+        const rbInfo = buildRingBadgeTexture(88 * s, dpr);
+        const rbMesh = makeSpriteMesh(rbInfo, mapX(1037), mapY(208), 2);
+        heroStickerGroup.add(rbMesh);
+        heroRefs.ringBadge = { mesh: rbMesh, baseRot: 0 };
+
+        const ctR = 262 * s;
+        const ctInfo = buildCurvedTextTexture(ctR, 40 * s, dpr);
+        const ctPivot = new THREE.Group();
+        ctPivot.position.set(mapX(718), H - mapY(378), 2);
+
+        const ctGeo = new THREE.PlaneGeometry(ctInfo.cssW, ctInfo.cssH);
+        const ctMat = new THREE.ShaderMaterial({
+          uniforms: {
+            uMap: { value: ctInfo.tex },
+            uMaskActive: { value: 1.0 },
+            uClipY: { value: (H - (layout.cupY + 0.28 * layout.cupD)) },
+          },
+          transparent: true,
+          depthTest: false,
+          depthWrite: false,
+          vertexShader: `
+            varying vec2 vUv;
+            varying float vWorldY;
+            void main() {
+              vUv = uv;
+              vec4 wp = modelMatrix * vec4(position, 1.0);
+              vWorldY = wp.y;
+              gl_Position = projectionMatrix * viewMatrix * wp;
+            }
+          `,
+          fragmentShader: `
+            uniform sampler2D uMap;
+            uniform float uMaskActive;
+            uniform float uClipY;
+            varying vec2 vUv;
+            varying float vWorldY;
+            void main() {
+              if (uMaskActive > 0.5 && vWorldY > uClipY) discard;
+              vec4 c = texture2D(uMap, vUv);
+              if (c.a < 0.01) discard;
+              gl_FragColor = c;
+            }
+          `,
+        });
+        const ctMesh = new THREE.Mesh(ctGeo, ctMat);
+        ctPivot.add(ctMesh);
+        heroStickerGroup.add(ctPivot);
+        heroRefs.curvedText = { pivot: ctPivot, mat: ctMat };
+      }
+
+      const scribblePts = isPortrait
+        ? [[14,262],[10,244],[26,232],[46,236],[56,248],[48,262],[34,262],[28,252],[38,244],[54,250],[60,268],[62,290]]
+        : [[322,446],[316,414],[344,394],[392,392],[432,404],[436,428],[410,446],[380,446],[368,430],[388,418],[426,424],[452,446],[470,472]];
+      const anchorSc = isPortrait ? [scribblePts[0][0], scribblePts[0][1]] : [322, 446];
+      const scMapped = scribblePts.map(([px, py]) => [
+        mapX(anchorSc[0]) + (px - anchorSc[0]) * s,
+        mapY(anchorSc[1]) + (py - anchorSc[1]) * s,
+      ]);
+      const scribObj = buildDrawOnStroke(scMapped, 5 * s, false, 0, dpr);
+      const scribMesh = makeSpriteMesh(scribObj, scribObj.centerX, scribObj.centerY, 2);
+      heroStickerGroup.add(scribMesh);
+      heroRefs.scribble = { obj: scribObj, mesh: scribMesh };
+
+      const upPts = isPortrait
+        ? [[150,762],[128,732],[118,700],[122,668]]
+        : [[666,772],[648,740],[645,705],[656,670]];
+      const upAnchor = upPts[0];
+      const upMapped = upPts.map(([px, py]) => [
+        mapX(upAnchor[0]) + (px - upAnchor[0]) * s,
+        mapY(upAnchor[1]) + (py - upAnchor[1]) * s,
+      ]);
+      const upObj = buildDrawOnStroke(upMapped, 5 * s, true, 18 * s, dpr);
+      const upMesh = makeSpriteMesh(upObj, upObj.centerX, upObj.centerY, 2);
+      heroStickerGroup.add(upMesh);
+      heroRefs.upArrow = { obj: upObj, mesh: upMesh, baseRot: 0 };
+
+      const dnPts = isPortrait
+        ? [[330,690],[334,715],[336,740],[336,764]]
+        : [[1008,438],[996,474],[1000,510],[1016,546]];
+      const dnAnchor = dnPts[0];
+      const dnMapped = dnPts.map(([px, py]) => [
+        mapX(dnAnchor[0]) + (px - dnAnchor[0]) * s,
+        mapY(dnAnchor[1]) + (py - dnAnchor[1]) * s,
+      ]);
+      const dnObj = buildDrawOnStroke(dnMapped, 5 * s, true, 18 * s, dpr);
+      const dnMesh = makeSpriteMesh(dnObj, dnObj.centerX, dnObj.centerY, 2);
+      heroStickerGroup.add(dnMesh);
+      heroRefs.downArrow = { obj: dnObj, mesh: dnMesh, baseRot: 0 };
+
+      const ptsTag = isPortrait ? [195, 790, 190, 46] : [720, 803, 223, 53];
+      const punchInfo = buildTagTexture(ptsTag[2] * s, ptsTag[3] * s, 'PUNCH THE SEAL', dpr);
+      const punchMesh = makeSpriteMesh(punchInfo, mapX(ptsTag[0]), mapY(ptsTag[1]), 3);
+      punchMesh.material.opacity = 0;
+      heroStickerGroup.add(punchMesh);
+      heroRefs.punchTag = punchMesh;
+
+      const sdTag = isPortrait ? [300, 792, 150, 40] : [1040, 590, 200, 53];
+      const scrollInfo = buildTagTexture(sdTag[2] * s, sdTag[3] * s, 'SCROLL DOWN', dpr);
+      const scrollMesh = makeSpriteMesh(scrollInfo, mapX(sdTag[0]), mapY(sdTag[1]), 3);
+      scrollMesh.material.opacity = 0;
+      heroStickerGroup.add(scrollMesh);
+      heroRefs.scrollTag = scrollMesh;
+
+      const eyesScale = (isPortrait ? 0.62 : 1) * s;
+      const eyesInfo = buildEyesTexture(eyesScale, dpr);
+      const eyesBaseX = mapX(isPortrait ? 70 : 122);
+      const eyesBaseY = H - mapY(isPortrait ? 620 : 808);
+      const eyesMesh = makeSpriteMesh(eyesInfo, mapX(isPortrait ? 70 : 122), mapY(isPortrait ? 620 : 808), 2);
+      heroStickerGroup.add(eyesMesh);
+      heroRefs.eyes = { mesh: eyesMesh, baseX: eyesBaseX, baseY: eyesBaseY, baseRot: 0 };
+
+      const smR = (isPortrait ? 26 : 58) * s;
+      const smInfo = buildSmileyTexture(smR, dpr);
+      const smMesh = makeSpriteMesh(smInfo, mapX(isPortrait ? 42 : 1325), mapY(isPortrait ? 792 : 778), 2);
+      heroStickerGroup.add(smMesh);
+      heroRefs.smiley = { mesh: smMesh, baseRot: 0 };
+
+      const scInfo = buildStarClusterTexture(s, dpr);
+      const scMesh = makeSpriteMesh(scInfo, mapX(isPortrait ? 300 : 868), mapY(isPortrait ? 330 : 300), 3);
+      scMesh.material.opacity = 0;
+      heroPostStickerGroup.add(scMesh);
+      heroRefs.starCluster = { mesh: scMesh, baseScale: 1 };
+    }
+
+    // -------------------------------------------------------------------------
+    // Liquid Stream, Blur & Pearls
+    // -------------------------------------------------------------------------
+    const LIQ_COUNT = 1000;
+    const liqParticles = [];
+    for (let i = 0; i < LIQ_COUNT; i++) {
+      liqParticles.push({ x: 0, yDown: 99999, r0: Math.random(), r1: Math.random() });
+    }
+    const liqPosArr = new Float32Array(LIQ_COUNT * 3);
+    const liqGeo = new THREE.BufferGeometry();
+    liqGeo.setAttribute('position', new THREE.BufferAttribute(liqPosArr, 3));
+    const liqMat = new THREE.ShaderMaterial({
+      uniforms: { uPointSize: { value: 20 } },
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: `
+        uniform float uPointSize;
+        void main() {
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = uPointSize;
+        }
+      `,
+      fragmentShader: `
+        void main() {
+          float dist = length(gl_PointCoord - 0.5);
+          if (dist > 0.5) discard;
+          float d = 1.0 - 2.0 * dist;
+          gl_FragColor = vec4(0.2 * d, d, 2.0 * d, 1.0);
+        }
+      `,
+    });
+    const liqScene = new THREE.Scene();
+    const liqPoints = new THREE.Points(liqGeo, liqMat);
+    liqPoints.frustumCulled = false;
+    liqScene.add(liqPoints);
+
+    const blurMat = new THREE.ShaderMaterial({
+      uniforms: { uMap: { value: null }, uDir: { value: new THREE.Vector2(0.005, 0) } },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+      `,
+      fragmentShader: `
+        uniform sampler2D uMap;
+        uniform vec2 uDir;
+        varying vec2 vUv;
+        void main() {
+          vec4 sum = vec4(0.0);
+          float w[7];
+          w[0] = 0.1342; w[1] = 0.1238; w[2] = 0.0972; w[3] = 0.0650;
+          w[4] = 0.0370; w[5] = 0.0179; w[6] = 0.0074;
+          sum += texture2D(uMap, vUv) * w[0];
+          for (int i = 1; i <= 6; i++) {
+            vec2 off = uDir * float(i);
+            sum += texture2D(uMap, clamp(vUv + off, 0.0, 1.0)) * w[i];
+            sum += texture2D(uMap, clamp(vUv - off, 0.0, 1.0)) * w[i];
+          }
+          gl_FragColor = sum;
+        }
+      `,
+    });
+    const blurScene = new THREE.Scene();
+    blurScene.add(new THREE.Mesh(fsGeo, blurMat));
+
+    let pearlPool = [];
+    let pearlGeo = new THREE.BufferGeometry();
+    const pearlMat = new THREE.ShaderMaterial({
+      uniforms: { uScale: { value: 1 } },
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: `
+        attribute float aSize;
+        attribute float aKind;
+        uniform float uScale;
+        varying float vKind;
+        void main() {
+          vKind = aKind;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = aSize * uScale;
+        }
+      `,
+      fragmentShader: `
+        varying float vKind;
+        void main() {
+          vec2 p = gl_PointCoord - 0.5;
+          float dist = length(p);
+          if (dist > 0.5) discard;
+          if (vKind > 0.5) {
+            float disc = smoothstep(0.5, 0.41, dist);
+            float hl = smoothstep(0.14, 0.02, length(gl_PointCoord - vec2(0.33, 0.31)));
+            gl_FragColor = vec4(disc, hl, 0.0, 1.0);
+          } else {
+            float ring = smoothstep(0.5, 0.40, dist) - smoothstep(0.35, 0.25, dist);
+            float hl = smoothstep(0.16, 0.03, length(gl_PointCoord - vec2(0.38, 0.36))) * 0.65;
+            gl_FragColor = vec4(0.0, 0.0, clamp(ring + hl, 0.0, 1.0), 1.0);
+          }
+        }
+      `,
+    });
+    const pearlScene = new THREE.Scene();
+    const pearlPoints = new THREE.Points(pearlGeo, pearlMat);
+    pearlPoints.frustumCulled = false;
+    pearlScene.add(pearlPoints);
+
+    function initPearls() {
+      const count = layout.isPhone ? 160 : 320;
+      pearlPool = [];
+      const posArr = new Float32Array(count * 3);
+      const szArr = new Float32Array(count);
+      const kindArr = new Float32Array(count);
+      const hScale = clamp(H / 900, 0.7, 1.4);
+
+      for (let i = 0; i < count; i++) {
+        const isPearl = i < Math.floor(count * 0.45);
+        const sz = (isPearl ? (14 + Math.random() * 16) : (3 + Math.random() * 6)) * hScale;
+        const x = Math.random() * W;
+        const yDown = Math.random() * H;
+        const r = Math.random();
+        const v = (0.15 + Math.random() * 0.45) * (isPearl ? 1 : 1.4);
+        pearlPool.push({ x, yDown, r, v, isPearl });
+        posArr[i * 3] = x;
+        posArr[i * 3 + 1] = H - yDown;
+        szArr[i] = sz;
+        kindArr[i] = isPearl ? 1 : 0;
+      }
+      pearlGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+      pearlGeo.setAttribute('aSize', new THREE.BufferAttribute(szArr, 1));
+      pearlGeo.setAttribute('aKind', new THREE.BufferAttribute(kindArr, 1));
+      pearlMat.uniforms.uScale.value = 0.5 * dpr;
+    }
+
+    const trailMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uPrev: { value: null },
+        uMouse: { value: new THREE.Vector2(-10, -10) },
+        uDelta: { value: new THREE.Vector2(0, 0) },
+        uAspect: { value: W / H },
+      },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+      `,
+      fragmentShader: `
+        uniform sampler2D uPrev;
+        uniform vec2 uMouse;
+        uniform vec2 uDelta;
+        uniform float uAspect;
+        varying vec2 vUv;
+        void main() {
+          vec3 prev = texture2D(uPrev, vUv).rgb * vec3(0.9, 0.965, 0.95);
+          vec2 diff = vec2((vUv.x - uMouse.x) * uAspect, vUv.y - uMouse.y);
+          float dist = length(diff);
+          float splat = smoothstep(0.06, 0.0, dist);
+          splat *= splat;
+          float speed = clamp(length(uDelta) * 40.0, 0.0, 1.0);
+          prev.r = clamp(prev.r + splat * speed * 0.6, 0.0, 1.0);
+          prev.g = clamp(prev.g + splat * (0.25 + speed * 0.9) * (1.0 - prev.g), 0.0, 1.0);
+          prev.b = clamp(prev.b + splat * speed, 0.0, 1.0);
+          gl_FragColor = vec4(prev, 1.0);
+        }
+      `,
+    });
+    const trailScene = new THREE.Scene();
+    trailScene.add(new THREE.Mesh(fsGeo, trailMat));
+
+    const heroCompMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uScene: { value: rtHero.texture },
+        uLiq: { value: rtLiqBlur.texture },
+        uPearls: { value: rtPearls.texture },
+        uTrail: { value: rtTrailA.texture },
+        uInit: { value: 0 },
+        uFoam: { value: 0 },
+        uAspect: { value: W / H },
+        uCaramel: { value: new THREE.Color(COLORS.ink) },
+        uPearlColor: { value: new THREE.Color(COLORS.pearl) },
+      },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+      `,
+      fragmentShader: `
+        uniform sampler2D uScene;
+        uniform sampler2D uLiq;
+        uniform sampler2D uPearls;
+        uniform sampler2D uTrail;
+        uniform float uInit;
+        uniform float uFoam;
+        uniform float uAspect;
+        uniform vec3 uCaramel;
+        uniform vec3 uPearlColor;
+        varying vec2 vUv;
+        ${GLSL_NOISE}
+
+        void main() {
+          float s = mix(1.04, 1.0, uInit);
+          vec2 suv = (vUv - 0.5) / s + 0.5;
+          vec3 col = texture2D(uScene, clamp(suv, 0.0, 1.0)).rgb;
+
+          vec4 liqTex = texture2D(uLiq, vUv);
+          float liq = smoothstep(0.05, 0.13, liqTex.r + 0.25 * liqTex.g);
+
+          vec4 pTex = texture2D(uPearls, vUv);
+          float pearlDisc = clamp(pTex.r, 0.0, 1.0);
+          float highlight = clamp(pTex.g, 0.0, 1.0);
+          float fizz = clamp(pTex.b, 0.0, 1.0);
+
+          col = mix(col, uCaramel, liq);
+          col = mix(col, uPearlColor, pearlDisc * liq * 0.95);
+          col += highlight * liq * 0.55 + fizz * liq * 0.18;
+
+          if (uFoam < 1.0) {
+            vec2 st = vUv * vec2(uAspect, 1.0) * 7.0;
+            vec2 i_st = floor(st);
+            vec2 f_st = fract(st);
+            float m_dist = 10.0;
+            for (int y = -1; y <= 1; y++) {
+              for (int x = -1; x <= 1; x++) {
+                vec2 neighbor = vec2(float(x), float(y));
+                vec2 h = hash22(i_st + neighbor);
+                vec2 pt = neighbor + 0.5 + 0.42 * sin(6.2831853 * h + 1.5 * uFoam);
+                float dist = length(pt - f_st);
+                float r = crange(uFoam, 0.42 * h.x, 0.5 + 0.42 * h.x, 0.0, 2.4 + 0.4 * h.y);
+                m_dist = min(m_dist, dist - 0.62 * r);
+              }
+            }
+            float mask = smoothstep(0.04, -0.04, m_dist);
+            col = mix(uCaramel, col, mask);
+          }
+
+          float trail = texture2D(uTrail, vUv).g;
+          col += min(trail, 0.15) * 0.05;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    const heroCompScene = new THREE.Scene();
+    heroCompScene.add(new THREE.Mesh(fsGeo, heroCompMat));
+
+    // -------------------------------------------------------------------------
+    // Section 2 — "BOBA HOURS / BREWING"
+    // -------------------------------------------------------------------------
+    const sec2Scene = new THREE.Scene();
+    const sec2Group = new THREE.Group();
+    const sec2IconsGroup = new THREE.Group();
+    const sec2LabelsGroup = new THREE.Group();
+    sec2Scene.add(sec2IconsGroup, sec2Group);
+
+    const sec2OverlayScene = new THREE.Scene();
+    sec2OverlayScene.add(sec2LabelsGroup);
+
+    let sec2Letters = [];
+    let driftingSec2Icons = [];
+    let sec2T = 0;
+    let sec2Tbg = 0;
+
+    function addEdgeLabels(targetGroup, color, s) {
+      const fontSz = Math.max(11, 12 * s);
+      const edgeX = Math.max(18, 0.017 * W);
+      const labels = [
+        ['FRESH TAPIOCA', edgeX, 0.12 * H, 'ccw'],
+        ['ANY SWEET', edgeX, 0.88 * H, 'ccw'],
+        ['SHAKEN TO ORDER, ICED', W - edgeX, 0.12 * H, 'cw'],
+        ['SLOW STEEPED', W - edgeX, 0.88 * H, 'cw'],
+      ];
+      for (const [text, lx, ly, dir] of labels) {
+        const info = buildEdgeLabelTexture(text, color, fontSz, dir, dpr);
+        targetGroup.add(makeSpriteMesh(info, lx, ly, 5));
+      }
+    }
+
+    function rebuildSection2() {
+      clearGroup(sec2Group);
+      clearGroup(sec2IconsGroup);
+      clearGroup(sec2LabelsGroup);
+      sec2Letters = [];
+      driftingSec2Icons = [];
+
+      const { isPortrait, s } = layout;
+      const cap = 200;
+      const wBOBA = measureWordNormalized('BOBA', 900, 240);
+      const wHOURS = measureWordNormalized('HOURS', 900, 240);
+      const wBREWING = measureWordNormalized('BREWING', 900, 240);
+
+      let blockW, blockH;
+      const wordConfigs = [];
+
+      if (!isPortrait) {
+        const line1Nat = (wBOBA.totalNorm + wHOURS.totalNorm) * cap;
+        const line2Nat = wBREWING.totalNorm * cap;
+        const scale1 = line2Nat / line1Nat;
+        const approxH = cap * scale1 + cap;
+        const gap = 0.02 * (approxH / (1 - 0.02));
+        const gapX = 3 * gap;
+        const line1W = line1Nat * scale1 + gapX;
+        const scale2 = line1W / line2Nat;
+        blockW = line1W;
+        blockH = cap * scale1 + gap + cap * scale2;
+        const ox = -0.505 * blockW;
+        const oyTop = 0.482 * blockH;
+
+        wordConfigs.push({ word: wBOBA, scale: scale1, x: ox, yTop: oyTop });
+        wordConfigs.push({ word: wHOURS, scale: scale1, x: ox + wBOBA.totalNorm * cap * scale1 + gapX, yTop: oyTop });
+        wordConfigs.push({ word: wBREWING, scale: scale2, x: ox, yTop: oyTop - cap * scale1 - gap });
+      } else {
+        const maxNorm = Math.max(wBOBA.totalNorm, wHOURS.totalNorm, wBREWING.totalNorm);
+        const s1 = maxNorm / wBOBA.totalNorm;
+        const s2 = maxNorm / wHOURS.totalNorm;
+        const s3 = maxNorm / wBREWING.totalNorm;
+        const sumH = cap * (s1 + s2 + s3);
+        const gap = 0.02 * (sumH / (1 - 0.04));
+        blockW = maxNorm * cap;
+        blockH = sumH + 2 * gap;
+        const ox = -0.51 * blockW;
+        const oyTop = 0.49 * blockH;
+
+        wordConfigs.push({ word: wBOBA, scale: s1, x: ox, yTop: oyTop });
+        wordConfigs.push({ word: wHOURS, scale: s2, x: ox, yTop: oyTop - cap * s1 - gap });
+        wordConfigs.push({ word: wBREWING, scale: s3, x: ox, yTop: oyTop - cap * (s1 + s2) - 2 * gap });
+      }
+
+      const fit = (blockW / blockH > W / H) ? (W - 20) / blockW : (H - 20) / blockH;
+      sec2Group.scale.setScalar(0.85 * fit);
+      const physW = W * dpr, physH = H * dpr;
+
+      for (const wc of wordConfigs) {
+        const wg = new THREE.Group();
+        wg.position.set(wc.x, wc.yTop, 0);
+        wg.scale.setScalar(wc.scale);
+        sec2Group.add(wg);
+
+        for (const L of wc.word.letters) {
+          const g = L.g;
+          const geo = new THREE.PlaneGeometry(g.normW * cap, g.normH * cap);
+          geo.translate((g.normW * 0.5 - g.normPadX) * cap, -0.5 * cap, 0);
+
+          const u = {
+            uGlyph: { value: g.tex },
+            uLiq: { value: rtLiqBlur.texture },
+            uScreenSize: { value: new THREE.Vector2(physW, physH) },
+            uCap: { value: cap },
+            uT: { value: 0 },
+            uTbg: { value: 0 },
+            uAnim: { value: Math.random() },
+            uGhost: { value: new THREE.Color(COLORS.sec2Ghost) },
+            uSolid: { value: new THREE.Color(COLORS.sec2Text) },
+          };
+          const mat = new THREE.ShaderMaterial({
+            uniforms: u,
+            transparent: true,
+            depthTest: false,
+            depthWrite: false,
+            vertexShader: `
+              uniform float uCap;
+              uniform float uT;
+              uniform float uAnim;
+              varying vec2 vUv;
+              void main() {
+                vUv = uv;
+                vec3 pos = position;
+                pos.y -= (240.0 + uAnim * 200.0 * (1.0 - uT)) / 200.0 * uCap;
+                pos.y += (240.0 / 200.0) * uCap * uT;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+              }
+            `,
+            fragmentShader: `
+              uniform sampler2D uGlyph;
+              uniform sampler2D uLiq;
+              uniform vec2 uScreenSize;
+              uniform float uT;
+              uniform float uTbg;
+              uniform vec3 uGhost;
+              uniform vec3 uSolid;
+              varying vec2 vUv;
+              void main() {
+                float glyph = texture2D(uGlyph, vUv).r;
+                float alpha = glyph * uT;
+                if (alpha < 0.01) discard;
+                vec2 suv = clamp(gl_FragCoord.xy / uScreenSize, 0.0, 1.0);
+                vec4 liq = texture2D(uLiq, suv);
+                float dist = (1.0 - distance(suv, vec2(0.5)) * 0.5) * uTbg;
+                float l = smoothstep(0.0, 0.5, (liq.r + liq.b) + dist);
+                vec3 col = mix(uGhost, uSolid, l);
+                gl_FragColor = vec4(col, alpha);
+              }
+            `,
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.x = L.xStartNorm * cap;
+          wg.add(mesh);
+          sec2Letters.push(u);
+        }
+      }
+
+      const s2Icons = ['flower', 'squiggle', 'outlinedStar', 'threePearls', 'flower', 'cup'];
+      const iconSz = 36 * Math.max(0.8, s);
+      for (const kind of s2Icons) {
+        const info = buildIconTexture(kind, iconSz, COLORS.sec2Text, dpr);
+        const mesh = makeSpriteMesh(info, Math.random() * W, Math.random() * H, -5);
+        mesh.rotation.z = Math.random() * Math.PI * 2;
+        sec2IconsGroup.add(mesh);
+        driftingSec2Icons.push({
+          mesh, size: info.cssH,
+          rand: 0.35 + Math.random() * 0.85,
+          yScreen: Math.random() * H,
+          xScreen: Math.random() * W,
+        });
+      }
+
+      addEdgeLabels(sec2LabelsGroup, COLORS.sec2Text, s);
+    }
+
+    const sec2PostMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uScene: { value: rtSec2Raw.texture },
+        uPearls: { value: rtPearls.texture },
+        uTrail: { value: rtTrailA.texture },
+        uTime: { value: 0 },
+        uPearlColor: { value: new THREE.Color(COLORS.pearl) },
+      },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+      `,
+      fragmentShader: `
+        uniform sampler2D uScene;
+        uniform sampler2D uPearls;
+        uniform sampler2D uTrail;
+        uniform float uTime;
+        uniform vec3 uPearlColor;
+        varying vec2 vUv;
+        ${GLSL_NOISE}
+
+        void main() {
+          float trailG = texture2D(uTrail, vUv).g;
+          float trailB = texture2D(uTrail, vUv).b;
+          vec2 uv = (vUv - 0.5) * (1.0 + trailB * 0.8) + 0.5;
+
+          float center = mix(0.275, 1.0 - 0.275, 0.5 + 0.5 * sin(uTime * 1.047 + uv.x * 5.586));
+          float w = clamp(uv.y / center, 0.0, 1.0) * clamp((1.0 - uv.y) / (1.0 - center), 0.0, 1.0);
+          float strength = 0.5 - 0.5 * cos(3.14159265 * w);
+          vec2 offset = vec2(sin(uTime * 1.022 + 1.619), sin(uTime * 1.022)) * 0.195 * vec2(strength + 0.119, strength + 0.1) * 0.3;
+
+          vec3 col = texture2D(uScene, clamp(uv + offset, 0.001, 0.999)).rgb;
+
+          vec4 pTex = texture2D(uPearls, vUv);
+          float pearlDisc = clamp(pTex.r, 0.0, 1.0);
+          float highlight = clamp(pTex.g, 0.0, 1.0);
+          float fizz = clamp(pTex.b, 0.0, 1.0);
+
+          col = mix(col, uPearlColor, pearlDisc * 0.9);
+          col += highlight * 0.5 + fizz * 0.14 + smoothstep(0.9, 1.0, trailG) * 0.06;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    const sec2PostScene = new THREE.Scene();
+    sec2PostScene.add(new THREE.Mesh(fsGeo, sec2PostMat));
+
+    // -------------------------------------------------------------------------
+    // Section 3 — "PILE SPOONFULS / SKY HIGHER" + Toppings Pool
+    // -------------------------------------------------------------------------
+    const sec3Scene = new THREE.Scene();
+    const sec3WordsGroup = new THREE.Group();
+    const sec3ToppingsGroup = new THREE.Group();
+    const sec3LabelsGroup = new THREE.Group();
+    sec3Scene.add(sec3WordsGroup, sec3ToppingsGroup, sec3LabelsGroup);
+
+    let sec3WordUniforms = [[], [], [], []];
+    let sec3Parallax = { x: 0, y: 0 };
+
+    const TOPPING_POOL_SIZE = 100;
+    const toppings = [];
+    let toppingCursor = 0;
+    let sec3FrameCount = 0;
+    let phoneTravelAccum = 0;
+
+    const sharedToppingMat = new THREE.MeshBasicMaterial({
+      map: toppingsTex,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+    });
+
+    function buildToppingQuad(kind) {
+      const u0 = (kind % 2) * 0.5;
+      const v0 = kind < 2 ? 0.5 : 0.0;
+      const geo = new THREE.PlaneGeometry(1, 1);
+      const uvAttr = geo.attributes.uv;
+      for (let i = 0; i < uvAttr.count; i++) {
+        uvAttr.setXY(i, u0 + uvAttr.getX(i) * 0.5, v0 + uvAttr.getY(i) * 0.5);
+      }
+      return new THREE.Mesh(geo, sharedToppingMat);
+    }
+
+    function initToppingsPool() {
+      clearGroup(sec3ToppingsGroup);
+      toppings.length = 0;
+      const sz = 0.1 * H * (layout.isPhone ? 1.1 : 1.0);
+      for (let i = 0; i < TOPPING_POOL_SIZE; i++) {
+        const kind = i % 4;
+        const mesh = buildToppingQuad(kind);
+        mesh.visible = false;
+        mesh.scale.setScalar(sz);
+        sec3ToppingsGroup.add(mesh);
+        toppings.push({
+          mesh, kind, size: sz,
+          radius: (kind < 2 ? 0.34 : 0.30) * sz,
+          active: false, x: 0, yDown: -999, vx: 0, vy: 0, angle: 0, spin: 0, bornAt: 0,
+        });
+      }
+    }
+
+    function spawnTopping(sx, syDown) {
+      if (!toppings.length) return;
+      const t = toppings[toppingCursor];
+      toppingCursor = (toppingCursor + 1) % TOPPING_POOL_SIZE;
+      const sz = 0.1 * H * (layout.isPhone ? 1.1 : 1.0);
+      t.size = sz;
+      t.radius = (t.kind < 2 ? 0.34 : 0.30) * sz;
+      t.active = true;
+      t.x = sx;
+      t.yDown = syDown;
+      t.vx = (Math.random() - 0.5) * 40;
+      t.vy = 0;
+      t.angle = Math.random() * Math.PI * 2;
+      t.spin = (Math.random() - 0.5) * 4;
+      t.bornAt = performance.now();
+      t.mesh.visible = true;
+      t.mesh.position.set(t.x, H - t.yDown, 3);
+      t.mesh.rotation.z = t.angle;
+      t.mesh.scale.setScalar(0.001);
+    }
+
+    function stepToppingsPhysics(dtSec, now) {
+      const U = H / 4.56;
+      const gravity = 5 * U;
+      const maxFall = 2.2 * U;
+      const minX = -0.25 * W;
+      const maxX = 1.25 * W;
+
+      for (const t of toppings) {
+        if (!t.active) continue;
+        t.vy = Math.min(maxFall, t.vy + gravity * dtSec);
+        t.spin = clamp(t.spin, -1, 1);
+        t.x += t.vx * dtSec;
+        t.yDown += t.vy * dtSec;
+        t.angle += t.spin * dtSec;
+
+        const floorY = H - t.radius;
+        if (t.yDown > floorY) {
+          t.yDown = floorY;
+          if (t.vy > 0) t.vy = -0.05 * t.vy;
+          t.vx *= 0.9;
+          t.spin *= 0.9;
+        }
+        if (t.x < minX + t.radius) { t.x = minX + t.radius; t.vx = Math.abs(t.vx) * 0.5; }
+        else if (t.x > maxX - t.radius) { t.x = maxX - t.radius; t.vx = -Math.abs(t.vx) * 0.5; }
+      }
+
+      for (let pass = 0; pass < 3; pass++) {
+        for (let i = 0; i < toppings.length; i++) {
+          const a = toppings[i];
+          if (!a.active) continue;
+          for (let j = i + 1; j < toppings.length; j++) {
+            const b = toppings[j];
+            if (!b.active) continue;
+            const dx = b.x - a.x;
+            const dy = b.yDown - a.yDown;
+            const minD = a.radius + b.radius;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < minD * minD) {
+              const d = Math.sqrt(d2) || 0.001;
+              const nx = dx / d, ny = dy / d;
+              const overlap = (minD - d) * 0.5;
+              a.x -= nx * overlap; a.yDown -= ny * overlap;
+              b.x += nx * overlap; b.yDown += ny * overlap;
+              const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+              const vn = rvx * nx + rvy * ny;
+              if (vn < 0) {
+                const jImp = -0.6 * vn;
+                a.vx -= jImp * nx; a.vy -= jImp * ny;
+                b.vx += jImp * nx; b.vy += jImp * ny;
+                const vt = rvx * -ny + rvy * nx;
+                a.spin = clamp(a.spin - vt * 0.002, -1, 1);
+                b.spin = clamp(b.spin + vt * 0.002, -1, 1);
+              }
+            }
+          }
+          const floorY = H - a.radius;
+          if (a.yDown > floorY) a.yDown = floorY;
+        }
+      }
+
+      for (const t of toppings) {
+        if (!t.active) continue;
+        const grow = clamp((now - t.bornAt) / 200, 0, 1);
+        t.mesh.position.set(t.x, H - t.yDown, 3);
+        t.mesh.rotation.z = t.angle;
+        t.mesh.scale.setScalar(t.size * easeOutBack(grow));
+      }
+    }
+
+    function rebuildSection3() {
+      clearGroup(sec3WordsGroup);
+      clearGroup(sec3LabelsGroup);
+      sec3WordUniforms = [[], [], [], []];
+
+      const { isPortrait, s } = layout;
+      const cap = 200;
+      const words = [
+        measureWordNormalized('PILE', 900, 240),
+        measureWordNormalized('SKY', 900, 240),
+        measureWordNormalized('SPOONFULS', 900, 240),
+        measureWordNormalized('HIGHER', 900, 240),
+      ];
+
+      let blockW, blockH;
+      const wordConfigs = [];
+
+      if (!isPortrait) {
+        const col1Max = Math.max(words[0].totalNorm, words[1].totalNorm);
+        const s0 = col1Max / words[0].totalNorm;
+        const s1 = col1Max / words[1].totalNorm;
+        const col2Max = Math.max(words[2].totalNorm, words[3].totalNorm);
+        const s2 = col2Max / words[2].totalNorm;
+        const s3 = col2Max / words[3].totalNorm;
+
+        const hCol1Base = cap * (s0 + s1);
+        const hCol2Base = cap * (s2 + s3);
+        const col2Factor = hCol1Base / hCol2Base;
+
+        const s2Eq = s2 * col2Factor;
+        const s3Eq = s3 * col2Factor;
+        const gap = 0.02 * (hCol1Base / (1 - 0.02));
+        const gapX = gap * 1.5;
+
+        const col1W = col1Max * cap;
+        const col2W = col2Max * cap * col2Factor;
+        blockW = col1W + gapX + col2W;
+        blockH = hCol1Base + gap;
+
+        const ox = -0.505 * blockW;
+        const oyTop = 0.482 * blockH;
+
+        wordConfigs.push({ idx: 0, word: words[0], scale: s0, x: ox, yTop: oyTop });
+        wordConfigs.push({ idx: 1, word: words[1], scale: s1, x: ox, yTop: oyTop - cap * s0 - gap });
+        wordConfigs.push({ idx: 2, word: words[2], scale: s2Eq, x: ox + col1W + gapX, yTop: oyTop });
+        wordConfigs.push({ idx: 3, word: words[3], scale: s3Eq, x: ox + col1W + gapX, yTop: oyTop - cap * s2Eq - gap - 0.013 * (cap * s3Eq) });
+      } else {
+        const maxNorm = Math.max(...words.map(w => w.totalNorm));
+        const scales = words.map(w => maxNorm / w.totalNorm);
+        blockW = maxNorm * cap;
+        const gap = 0.02 * blockW;
+        blockH = scales.reduce((acc, sc) => acc + cap * sc, 0) + 3 * gap;
+        const ox = -0.5 * blockW;
+        let curY = 0.5 * blockH;
+        for (let i = 0; i < 4; i++) {
+          wordConfigs.push({ idx: i, word: words[i], scale: scales[i], x: ox, yTop: curY });
+          curY -= cap * scales[i] + gap;
+        }
+      }
+
+      const groupScale = isPortrait
+        ? Math.min((W - 40) / blockW, (H - 50) / blockH) * 0.8
+        : Math.max(0.2, (W - 400) / blockW);
+      sec3WordsGroup.scale.setScalar(groupScale);
+
+      const physW = W * dpr, physH = H * dpr;
+
+      for (const wc of wordConfigs) {
+        const wg = new THREE.Group();
+        wg.position.set(wc.x, wc.yTop, 0);
+        wg.scale.setScalar(wc.scale);
+        sec3WordsGroup.add(wg);
+
+        for (const L of wc.word.letters) {
+          const g = L.g;
+          const geo = new THREE.PlaneGeometry(g.normW * cap, g.normH * cap);
+          geo.translate((g.normW * 0.5 - g.normPadX) * cap, -0.5 * cap, 0);
+
+          const u = {
+            uGlyph: { value: g.tex },
+            uFizzTex: { value: rtPearls.texture },
+            uScreenSize: { value: new THREE.Vector2(physW, physH) },
+            uCap: { value: cap },
+            uT: { value: 0 },
+            uTime: { value: 0 },
+            uRand: { value: Math.random() },
+            uCream: { value: new THREE.Color(COLORS.cream) },
+            uPurple: { value: new THREE.Color(COLORS.sec3Fill) },
+          };
+
+          const mat = new THREE.ShaderMaterial({
+            uniforms: u,
+            transparent: true,
+            depthTest: false,
+            depthWrite: false,
+            vertexShader: `
+              uniform float uCap;
+              uniform float uT;
+              uniform float uTime;
+              uniform float uRand;
+              varying vec2 vUv;
+              ${GLSL_NOISE}
+
+              void main() {
+                vUv = uv;
+                vec3 pos = position;
+                float b = smoothstep(0.0, 1.0, snoise(vec2(uTime * 0.45 + uRand / 10.0, 0.0)) * 0.3 + 1.0);
+                pos.y = -uCap + (pos.y + uCap) * b;
+
+                float sub = smoothstep(0.0, 0.4, uT);
+                pos.y -= (240.0 + uRand * 50.0 * (1.0 - sub)) / 200.0 * uCap;
+                pos.y += (240.0 / 200.0) * uCap * sub;
+
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+              }
+            `,
+            fragmentShader: `
+              uniform sampler2D uGlyph;
+              uniform sampler2D uFizzTex;
+              uniform vec2 uScreenSize;
+              uniform float uT;
+              uniform float uTime;
+              uniform float uRand;
+              uniform vec3 uCream;
+              uniform vec3 uPurple;
+              varying vec2 vUv;
+              ${GLSL_NOISE}
+
+              void main() {
+                float glyph = texture2D(uGlyph, vUv).r;
+                float sub = smoothstep(0.0, 0.4, uT);
+                float alpha = glyph * clamp(sub * 1.6, 0.0, 1.0);
+                if (alpha < 0.01) discard;
+
+                float wobblyY = vUv.y + abs(snoise(vUv * vec2(0.3, 0.2) + uTime * 0.4 + uRand * 0.25)) * 0.2;
+                float e0 = crange(uT, 0.3, 1.0, -0.42, 1.31);
+                float e1 = crange(uT, 0.3, 1.0, -0.40, 1.32);
+                float ct = 1.0 - smoothstep(e0, e1, wobblyY);
+
+                vec2 suv = clamp(gl_FragCoord.xy / uScreenSize, 0.0, 1.0);
+                vec4 pTex = texture2D(uFizzTex, suv);
+                float highlight = clamp(pTex.g, 0.0, 1.0);
+                float fizz = clamp(pTex.b, 0.0, 1.0);
+
+                vec3 col = mix(uCream, uPurple, ct) + (fizz * 0.55 + highlight * 0.4) * ct;
+                gl_FragColor = vec4(col, alpha);
+              }
+            `,
+          });
+
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.x = L.xStartNorm * cap;
+          wg.add(mesh);
+          sec3WordUniforms[wc.idx].push(u);
+        }
+      }
+
+      addEdgeLabels(sec3LabelsGroup, COLORS.sec3Fill, s);
+      initToppingsPool();
+    }
+
+    // -------------------------------------------------------------------------
+    // Final Composite Pass
+    // -------------------------------------------------------------------------
+    const finalMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uView1: { value: rtView0.texture },
+        uView2: { value: rtView1.texture },
+        uTransition: { value: 0 },
+        uTime: { value: 0 },
+        uVelocity: { value: 0 },
+      },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+      `,
+      fragmentShader: `
+        uniform sampler2D uView1;
+        uniform sampler2D uView2;
+        uniform float uTransition;
+        uniform float uTime;
+        uniform float uVelocity;
+        varying vec2 vUv;
+        ${GLSL_NOISE}
+
+        float aastep(float val) {
+          float af = length(vec2(dFdx(val), dFdy(val))) * 0.70710678;
+          return smoothstep(-af, af, val);
+        }
+
+        vec3 linearToSRGB(vec3 c) {
+          c = max(c, vec3(0.0));
+          return mix(pow(c, vec3(1.0 / 2.4)) * 1.055 - 0.055, c * 12.92, step(c, vec3(0.0031308)));
+        }
+
+        void main() {
+          float scale = 1.0 + (snoise(vUv * 3.0 + uTime * 0.2) * 0.03 + rand2(vUv + fract(uTime)) * 0.004) * uVelocity;
+          vec2 suv = clamp((vUv - 0.5) / scale + 0.5, 0.0, 1.0);
+
+          vec3 v1 = texture2D(uView1, suv).rgb;
+          vec3 col = v1;
+
+          if (uTransition > 0.0) {
+            vec3 v2 = texture2D(uView2, suv).rgb;
+            float inc = crange(sin(((uTime * 0.5 + vUv.x) * 0.4) * 20.0), -1.0, 1.0, -0.2, 0.0);
+            float thr = crange(uTransition, 0.0, 1.0, inc, 1.0);
+            float cut = (uTransition >= 1.0) ? 1.0 : aastep(thr - (vUv.y + vUv.x * inc));
+            float nOff = snoise(vec2(vUv.x * 12.0, uTime * 2.0)) * 0.0025;
+            float cut2 = (uTransition >= 1.0) ? 1.0 : aastep(thr - (vUv.y + 0.01 + nOff + vUv.x * inc));
+            col = mix(v1, v2, cut);
+            float rim = max(0.0, cut - cut2);
+            col *= mix(1.0, 1.1, rim);
+          }
+
+          gl_FragColor = vec4(linearToSRGB(col), 1.0);
+        }
+      `,
+    });
+    const finalScene = new THREE.Scene();
+    finalScene.add(new THREE.Mesh(fsGeo, finalMat));
+
+    // -------------------------------------------------------------------------
+    // Resize
+    // -------------------------------------------------------------------------
+    function updateCupProjection() {
+      cupCam.aspect = W / H;
+      cupCam.setViewOffset(W, H, W / 2 - layout.cupX, H / 2 - layout.cupY, W, H);
+      cupCam.updateProjectionMatrix();
+
+      const unitPx = H / (2 * 6 * Math.tan(degToRad(15)));
+      cupScaleBase = (layout.cupD / unitPx) / (2 * lidR);
+      cupWrapper.scale.setScalar(cupScaleBase);
+    }
+
+    let pourStarted = false;
+
+    function updateLayout() {
+      layout = computeLayout();
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(W, H, false);
+
+      orthoCam.left = 0; orthoCam.right = W;
+      orthoCam.top = H; orthoCam.bottom = 0;
+      orthoCam.updateProjectionMatrix();
+
+      const pw = Math.max(2, Math.round(W * dpr));
+      const ph = Math.max(2, Math.round(H * dpr));
+      rtHero.setSize(pw, ph);
+      rtView0.setSize(pw, ph);
+      rtSec2Raw.setSize(pw, ph);
+      rtView1.setSize(pw, ph);
+      rtView2.setSize(pw, ph);
+      rtLiqRaw.setSize(Math.max(2, Math.round(pw * 0.3)), Math.max(2, Math.round(ph * 0.3)));
+      rtLiqTemp.setSize(Math.max(2, Math.round(pw * 0.3)), Math.max(2, Math.round(ph * 0.3)));
+      rtLiqBlur.setSize(Math.max(2, Math.round(pw * 0.3)), Math.max(2, Math.round(ph * 0.3)));
+      rtPearls.setSize(Math.max(2, Math.round(pw * 0.5)), Math.max(2, Math.round(ph * 0.5)));
+      rtTrailA.setSize(160, Math.max(2, Math.round(160 * H / W)));
+      rtTrailB.setSize(160, Math.max(2, Math.round(160 * H / W)));
+
+      updateCupProjection();
+      liqMat.uniforms.uPointSize.value = 0.11 * H * 0.3 * dpr;
+
+      rebuildHero2D();
+      rebuildSection2();
+      rebuildSection3();
+      initPearls();
+      if (pourStarted) {
+        for (const p of liqParticles) {
+          p.x = layout.cupX + (p.r0 - 0.5) * 6;
+          p.yDown = layout.cupY + p.r1 * 4;
+        }
+      }
+    }
+
+    window.addEventListener('resize', updateLayout);
+    updateLayout();
+
+    // -------------------------------------------------------------------------
+    // Interaction & Scroll
+    // -------------------------------------------------------------------------
+    let scrollPos = 0;
+    let prevScrollPos = 0;
+    let scrollVelocity = 0;
+    let pointerUV = new THREE.Vector2(-10, -10);
+    let prevPointerUV = new THREE.Vector2(-10, -10);
+    let pointerPx = { x: W / 2, y: H / 2 };
+    let tiltX = 0, tiltY = 0;
+    let camX = 0, camY = 0;
+    let stickerParallaxX = 0, stickerParallaxY = 0;
+
+    let sealOpened = false;
+    let sealOpenAt = 0;
+    let heroSettledAt = null;
+    let autoPourTimer = null;
+    let pullProgress = 0;
+    let pointerDownInfo = null;
+    let touchLastY = null;
+
+    const tabKeys = [
+      { t: 3.667, v: 0 },
+      { t: 4.1, v: 12.163, ease: cubicBezier(0.5, 0.0031, 0.7551, 0.8846) },
+      { t: 5.733, v: 43.751, ease: cubicBezier(0.5964, 0.0958, 0.5, 1) },
+    ];
+    const holeKeys = [
+      { t: 4.267, v: 0 },
+      { t: 5.733, v: 90, ease: cubicBezier(0.7437, 0.0063, 0.5, 1) },
+    ];
+    const tumbleEase = cubicBezier(0.5, 0, 0.5, 1);
+    const titleEase = cubicBezier(0.25, 0.46, 0.45, 0.94);
+
+    function openSeal() {
+      if (sealOpened) return;
+      sealOpened = true;
+      sealOpenAt = performance.now();
+      clearTimeout(autoPourTimer);
+      document.documentElement.classList.remove('locked');
+      if (heroRefs.curvedText) heroRefs.curvedText.mat.uniforms.uMaskActive.value = 0.0;
+      if (chrome.isSoundOn()) chrome.playBubblePop(240, 0.14, 0.12);
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      const nx = e.clientX / W;
+      const ny = 1 - e.clientY / H;
+      pointerUV.set(nx, ny);
+      pointerPx.x = e.clientX;
+      pointerPx.y = e.clientY;
+      tiltX = clamp((e.clientX / W) * 2 - 1, -1, 1);
+      tiltY = clamp((e.clientY / H) * 2 - 1, -1, 1);
+
+      if (pointerDownInfo && !sealOpened && !layout.isPhone) {
+        pullProgress = clamp((e.clientY - pointerDownInfo.y) / (0.25 * H), 0, 1);
+        if (pullProgress >= 1) { pointerDownInfo = null; openSeal(); }
+      }
+      if (pointerDownInfo && !sealOpened && layout.isPhone && e.clientY - pointerDownInfo.y > 0) {
+        pullProgress = clamp((e.clientY - pointerDownInfo.y) / (0.5 * H), 0, 1);
+        if (pullProgress >= 1) { pointerDownInfo = null; openSeal(); }
+      }
+
+      if (layout.isPhone && currentViewIndex === 2 && currentSection3Sp > 0) {
+        const dx = e.clientX - (pointerDownInfo ? pointerDownInfo.lastX : e.clientX);
+        const dy = e.clientY - (pointerDownInfo ? pointerDownInfo.lastY : e.clientY);
+        phoneTravelAccum += Math.hypot(dx, dy);
+        if (pointerDownInfo) { pointerDownInfo.lastX = e.clientX; pointerDownInfo.lastY = e.clientY; }
+        if (phoneTravelAccum >= 80) {
+          phoneTravelAccum = 0;
+          spawnTopping((0.2 + Math.random() * 0.6) * W, 0.12 * H);
+        }
+      }
+    });
+
+    window.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('header, footer, a, button, input')) return;
+      pointerDownInfo = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, t: performance.now() };
+      touchLastY = e.clientY;
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      if (!pointerDownInfo) return;
+      const dist = Math.hypot(e.clientX - pointerDownInfo.x, e.clientY - pointerDownInfo.y);
+      const elapsed = performance.now() - pointerDownInfo.t;
+      if (!sealOpened && introStarted && dist <= 8 && elapsed <= 500) openSeal();
+      pointerDownInfo = null;
+      touchLastY = null;
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!e.touches.length) return;
+      const ty = e.touches[0].clientY;
+      if (touchLastY !== null) {
+        const dyUp = touchLastY - ty;
+        if (!sealOpened && introStarted && dyUp >= 30) openSeal();
+        if (layout.isPhone && currentViewIndex === 2 && currentSection3Sp > 0) {
+          phoneTravelAccum += Math.abs(dyUp);
+          if (phoneTravelAccum >= 80) {
+            phoneTravelAccum = 0;
+            spawnTopping((0.2 + Math.random() * 0.6) * W, 0.12 * H);
+          }
+        }
+      }
+      if (pointerDownInfo && !sealOpened) {
+        const dragDown = ty - pointerDownInfo.y;
+        const thresh = (layout.isPhone ? 0.5 : 0.25) * H;
+        if (dragDown > 0) {
+          pullProgress = clamp(dragDown / thresh, 0, 1);
+          if (pullProgress >= 1) openSeal();
+        }
+      }
+      touchLastY = ty;
+    }, { passive: true });
+
+    window.addEventListener('wheel', (e) => {
+      if (!sealOpened && introStarted && e.deltaY > 0) openSeal();
+    }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.closest('input, textarea, select, a, button')) return;
+      if (!sealOpened && introStarted && ['Enter', 'ArrowDown', 'PageDown', ' ', 'End'].includes(e.key)) {
+        e.preventDefault();
+        openSeal();
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // Main Render Loop
+    // -------------------------------------------------------------------------
+    let lastNow = performance.now();
+    let jiggleEpoch = null;
+    let nextEyeBounceAt = null;
+    let eyeBounceStart = null;
+    let currentViewIndex = 0;
+    let currentSection3Sp = 0;
+    let prevScrollForPhone = 0;
+    const holeWorldVec = new THREE.Vector3();
+
+    function stepJiggle(elapsed, duration, maxOffset, jiggleDeg) {
+      if (elapsed < 0 || elapsed > duration || reducedMotion) return 0;
+      const step = Math.floor(elapsed / 125);
+      const p = clamp((step * 125) / duration, 0, 1);
+      const rnd = (Math.sin(step * 91.37 + duration * 0.13) * 43758.5453) % 1;
+      const signed = (rnd - Math.floor(rnd)) * 2 - 1;
+      return degToRad(maxOffset * Math.sin(Math.PI * p) + signed * jiggleDeg);
+    }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(now - lastNow, 50);
+      lastNow = now;
+      const dtSec = dt / 1000;
+      const k = dt / 16.67;
+      const timeSec = now / 1000;
+
+      if (!loaderFinished) {
+        const targetPct = (cupReady && toppingsReady) ? 100 : Math.min(92, glbProgress * 92);
+        displayPct = lerp(displayPct, targetPct, 0.12);
+        if (Math.abs(targetPct - displayPct) < 0.3) displayPct = targetPct;
+        loadPctEl.textContent = Math.round(displayPct) + '%';
+
+        if (cupReady && toppingsReady && bothReadyTime === null) bothReadyTime = now;
+        if (bothReadyTime !== null && now - bothReadyTime >= 700 && !introStarted) {
+          introStarted = true;
+          introStartTime = now;
+          loaderEl.classList.add('fading');
+          setTimeout(() => loaderEl.classList.add('done'), 360);
+          jiggleEpoch = now + 6000;
+          nextEyeBounceAt = now + 3500 + Math.random() * 1000;
+        }
+        if (!introStarted) return;
+      }
+
+      const introMs = now - introStartTime;
+
+      if (!sealOpened) {
+        scrollPos = 0;
+        if (window.scrollY !== 0) window.scrollTo(0, 0);
+      } else {
+        const targetScroll = window.scrollY;
+        const factor = layout.isPhone ? 0.5 : 0.1;
+        scrollPos = lerp(scrollPos, targetScroll, 1 - Math.pow(1 - factor, k));
+        if (Math.abs(targetScroll - scrollPos) < 0.5) scrollPos = targetScroll;
+      }
+
+      const rawVel = dt > 0 ? clamp(Math.abs(scrollPos - prevScrollPos) / dt / 0.6, 0, 1) : 0;
+      prevScrollPos = scrollPos;
+      scrollVelocity = lerp(scrollVelocity, rawVel, 1 - Math.pow(1 - 0.08, k));
+
+      const { starts, heights } = layout;
+      let i1 = 0;
+      for (let i = 0; i < 3; i++) {
+        if (starts[i] <= scrollPos) i1 = i;
+      }
+      const i2 = Math.min(i1 + 1, 2);
+      const transition = i2 > i1 ? clamp((scrollPos + H - starts[i2]) / H, 0, 1) : 0;
+      const sp0 = (scrollPos - starts[0]) / heights[0];
+      const sp1 = (scrollPos - starts[1]) / heights[1];
+      const sp2 = clamp((scrollPos - starts[2]) / heights[2], -0.5, 0.82);
+      currentViewIndex = (transition > 0 && i2 === 2) || i1 === 2 ? 2 : i1;
+      currentSection3Sp = sp2;
+
+      if (layout.isPhone && currentViewIndex === 2 && sp2 > 0) {
+        const dScr = Math.abs(scrollPos - prevScrollForPhone);
+        phoneTravelAccum += dScr;
+        if (phoneTravelAccum >= 80) {
+          phoneTravelAccum = 0;
+          spawnTopping((0.2 + Math.random() * 0.6) * W, 0.12 * H);
+        }
+      }
+      prevScrollForPhone = scrollPos;
+
+      let initT, foamT, sbScale, scribP, upArrowP, tumbleT, curvedRot, readyP;
+      if (reducedMotion) {
+        initT = 1; foamT = 1; sbScale = 1; scribP = 1; upArrowP = 1;
+        tumbleT = 3.667; curvedRot = 0; readyP = 1;
+        if (heroSettledAt === null) {
+          heroSettledAt = now;
+          barEl.classList.remove('is-hero-hidden');
+        }
+      } else {
+        initT = easeInOutExpo(clamp((introMs - 600) / 2000, 0, 1));
+        foamT = clamp((introMs - 1000) / 3000, 0, 1);
+        sbScale = easeOutBack(clamp((introMs - 1600) / 1000, 0, 1));
+        scribP = easeOutCubic(clamp((introMs - 1900) / 1000, 0, 1));
+        upArrowP = easeOutCubic(clamp((introMs - 1900) / 2000, 0, 1));
+        tumbleT = clamp((introMs - 1900) / 1000, 0, 3.667);
+        curvedRot = degToRad(-90 * (1 - easeOutQuart(clamp((introMs - 3900) / 2000, 0, 1))));
+        readyP = easeOutCubic(clamp((introMs - 5570) / 360, 0, 1));
+
+        if (introMs >= 5570 && heroSettledAt === null) {
+          heroSettledAt = now;
+          barEl.classList.remove('is-hero-hidden');
+          autoPourTimer = setTimeout(openSeal, 700);
+        }
+      }
+
+      if (!layout.isPhone) {
+        trailMat.uniforms.uPrev.value = rtTrailA.texture;
+        trailMat.uniforms.uMouse.value.copy(pointerUV);
+        trailMat.uniforms.uDelta.value.subVectors(pointerUV, prevPointerUV);
+        trailMat.uniforms.uAspect.value = W / H;
+        renderer.setRenderTarget(rtTrailB);
+        renderer.render(trailScene, fsCam);
+        const tmp = rtTrailA; rtTrailA = rtTrailB; rtTrailB = tmp;
+        prevPointerUV.copy(pointerUV);
+      }
+
+      if (pearlPool.length) {
+        const posAttr = pearlGeo.attributes.position;
+        for (let i = 0; i < pearlPool.length; i++) {
+          const p = pearlPool[i];
+          if (!reducedMotion) {
+            p.yDown -= p.v * k * (H / 900);
+            p.x += Math.sin(now * 0.0012 + 20 * p.r) * 0.25 * k;
+            if (p.yDown < -30) { p.yDown = H + 30; p.x = Math.random() * W; }
+            if (p.x < -30) p.x = W + 30;
+            if (p.x > W + 30) p.x = -30;
+          }
+          posAttr.setXYZ(i, p.x, H - p.yDown, 0);
+        }
+        posAttr.needsUpdate = true;
+        renderer.setRenderTarget(rtPearls);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear();
+        renderer.render(pearlScene, orthoCam);
+      }
+
+      const heroVisible = i1 === 0;
+      const sec2Visible = i1 === 1 || (transition > 0 && i2 === 1);
+      const sec3Visible = i1 === 2 || (transition > 0 && i2 === 2);
+
+      let sealTimelineT = 3.667;
+      if (sealOpened) {
+        sealTimelineT = lerp(3.667, 5.733, clamp((now - sealOpenAt) / 500, 0, 1));
+      } else {
+        if (!pointerDownInfo) pullProgress = lerp(pullProgress, 0, 1 - Math.pow(0.8, k));
+        sealTimelineT = lerp(3.667, 5.733, pullProgress);
+      }
+
+      const tabVal = evalTrack(tabKeys, sealTimelineT) / 43.751;
+      const holeVal = evalTrack(holeKeys, sealTimelineT) / 90;
+      if (cupReady) {
+        strawMeshGroup.rotation.z = -degToRad(80) * (1 - easeInOutExpo(clamp(tabVal * 1.25, 0, 1)));
+        strawMeshGroup.position.y = -0.55 * strawLength * easeOutCubic(clamp((tabVal - 0.62) / 0.38, 0, 1));
+        if (punctureHoleMesh) {
+          const hs = easeOutBack(holeVal);
+          punctureHoleMesh.visible = hs > 0.005;
+          punctureHoleMesh.scale.setScalar(Math.max(0.0001, hs));
+        }
+      }
+
+      const heroP = clamp(range(sp0, 0.423, 1, 0, 1), 0, 1);
+      const offset = 3 * (1 - initT);
+
+      if (cupReady) {
+        const eTumble = tumbleEase(clamp(tumbleT / 3.367, 0, 1));
+        const axialSpin = degToRad(27.6 + (-360 - 27.6) * eTumble);
+        const lie = degToRad(90 * (1 - eTumble));
+        const roll = degToRad(-29.6 * (1 - eTumble));
+
+        cupPivot.rotation.y = axialSpin;
+        cupGroup.rotation.set(offset + 0.1 * heroP + lie, 0.1 * heroP, roll + heroP);
+        cupWrapper.position.x = 2 * heroP;
+
+        const targetCamX = (layout.isPhone || reducedMotion) ? 0 : tiltX * 1.0;
+        const targetCamY = (layout.isPhone || reducedMotion) ? 0 : -tiltY * 0.5;
+        camX = lerp(camX, targetCamX, 1 - Math.pow(1 - 0.05, k));
+        camY = lerp(camY, targetCamY, 1 - Math.pow(1 - 0.05, k));
+        const focus = offset - heroP;
+        cupCam.position.set(camX, camY + focus, 6);
+        cupCam.lookAt(0, focus, 0);
+        cupWrapper.updateMatrixWorld(true);
+      }
+
+      if (heroVisible || sec2Visible) {
+        const U = 0.28 * H;
+        let originX = layout.cupX, originY = layout.cupY;
+        if (cupReady && punctureHoleMesh) {
+          punctureHoleMesh.getWorldPosition(holeWorldVec);
+          holeWorldVec.project(cupCam);
+          originX = (holeWorldVec.x * 0.5 + 0.5) * W;
+          originY = (1 - (holeWorldVec.y * 0.5 + 0.5)) * H;
+        }
+
+        const isPouring = sealOpened && (now - sealOpenAt >= 700);
+        if (isPouring && !pourStarted) {
+          pourStarted = true;
+          for (const p of liqParticles) {
+            p.x = originX + (p.r0 - 0.5) * 6;
+            p.yDown = originY + p.r1 * 4;
+          }
+        }
+
+        for (let i = 0; i < LIQ_COUNT; i++) {
+          const p = liqParticles[i];
+          if (!pourStarted) {
+            p.x = originX;
+            p.yDown = originY + (3 + p.r1 * 3) * U;
+          } else {
+            const n = snoise2D((p.r0 - 0.5) + now * 0.0002, (p.r1 - 0.5) + now * 0.0002);
+            p.x += n * 0.02 * U * k;
+            p.yDown += 0.06 * ((p.r1 + 0.5) * 0.5) * U * k;
+            if (p.yDown - originY > 3 * U) { p.x = originX; p.yDown = originY; }
+          }
+          liqPosArr[i * 3 + 0] = p.x;
+          liqPosArr[i * 3 + 1] = H - p.yDown;
+          liqPosArr[i * 3 + 2] = 0;
+        }
+        liqGeo.attributes.position.needsUpdate = true;
+
+        renderer.setRenderTarget(rtLiqRaw);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear();
+        renderer.render(liqScene, orthoCam);
+
+        blurMat.uniforms.uMap.value = rtLiqRaw.texture;
+        blurMat.uniforms.uDir.value.set(0.005, 0);
+        renderer.setRenderTarget(rtLiqTemp);
+        renderer.render(blurScene, fsCam);
+
+        blurMat.uniforms.uMap.value = rtLiqTemp.texture;
+        blurMat.uniforms.uDir.value.set(0, 0.005);
+        renderer.setRenderTarget(rtLiqBlur);
+        renderer.render(blurScene, fsCam);
+      }
+
+      if (heroVisible) {
+        const pxTarget = (layout.isPhone || reducedMotion) ? 0 : range(tiltX, -1, 1, 0.025 * H, -0.025 * H);
+        const pyTarget = (layout.isPhone || reducedMotion) ? 0 : range(tiltY, -1, 1, 0.021875 * H, -0.021875 * H);
+        stickerParallaxX = lerp(stickerParallaxX, pxTarget, 1 - Math.pow(1 - 0.035, k));
+        stickerParallaxY = lerp(stickerParallaxY, pyTarget, 1 - Math.pow(1 - 0.035, k));
+
+        const scrollRise = (H / 3) * heroP;
+        heroStickerGroup.position.set(stickerParallaxX, stickerParallaxY + scrollRise, 0);
+        heroPostStickerGroup.position.set(stickerParallaxX, stickerParallaxY + scrollRise, 0);
+
+        const zTitle = offset + 0.5 * heroP - 1;
+        const titleScale = 7 / (6 - zTitle);
+        heroTitlesRoot.position.set(W / 2 + stickerParallaxX, H / 2 + stickerParallaxY + scrollRise, 0);
+        heroTitlesRoot.scale.setScalar(titleScale);
+        heroTitlesInner.position.set(-W / 2, -H / 2, 0);
+
+        if (heroRefs.pearlLetters && heroRefs.teaLetters) {
+          const titleSec = reducedMotion ? 2.0 : Math.max(0, (introMs - 1900) / 1000);
+          const aVal = titleEase(clamp(titleSec / 1.233, 0, 1));
+          const bPearl = titleSec <= 0.467 ? 0 : titleEase(clamp((titleSec - 0.467) / (1.433 - 0.467), 0, 1));
+          const bTea = titleSec <= 0.467 ? 0 : titleEase(clamp((titleSec - 0.467) / (1.4 - 0.467), 0, 1));
+          for (const l of heroRefs.pearlLetters) { l.u.uA.value = aVal; l.u.uB.value = bPearl; l.u.uTrail.value = rtTrailA.texture; }
+          for (const l of heroRefs.teaLetters) { l.u.uA.value = aVal; l.u.uB.value = bTea; l.u.uTrail.value = rtTrailA.texture; }
+        }
+
+        for (const ic of driftingHeroIcons) {
+          if (!reducedMotion) {
+            ic.yScreen -= (0.2 * dt * ic.rand + 0.3);
+            ic.mesh.rotation.z += degToRad(dt * ic.rand * 0.03);
+            if (ic.yScreen < -ic.size) { ic.yScreen = H + 40; ic.xScreen = Math.random() * W; }
+          }
+          ic.mesh.position.set(ic.xScreen, H - ic.yScreen, -10);
+        }
+
+        let jElapsed = -1;
+        if (jiggleEpoch !== null && !reducedMotion) {
+          if (now >= jiggleEpoch + 6000) jiggleEpoch = now;
+          if (now >= jiggleEpoch) jElapsed = now - jiggleEpoch;
+        }
+
+        let eyeYOffset = 0;
+        if (!reducedMotion && nextEyeBounceAt !== null) {
+          if (now >= nextEyeBounceAt && eyeBounceStart === null) eyeBounceStart = now;
+          if (eyeBounceStart !== null) {
+            const be = now - eyeBounceStart;
+            if (be < 400) eyeYOffset = 50 * layout.s * easeOutCubic(be / 400);
+            else if (be < 1200) eyeYOffset = 50 * layout.s * (1 - easeOutBounce((be - 400) / 800));
+            else { eyeBounceStart = null; nextEyeBounceAt = now + 3500 + Math.random() * 1000; }
+          }
+        }
+
+        if (heroRefs.eyes) {
+          heroRefs.eyes.mesh.position.set(heroRefs.eyes.baseX, heroRefs.eyes.baseY + eyeYOffset, 2);
+          heroRefs.eyes.mesh.rotation.z = stepJiggle(jElapsed, 1111, 5, 2);
+        }
+        if (heroRefs.starburst) {
+          heroRefs.starburst.mesh.scale.setScalar(Math.max(0.0001, sbScale));
+          heroRefs.starburst.mesh.rotation.z = stepJiggle(jElapsed, 1600, 4, 2);
+        }
+        if (heroRefs.ringBadge) heroRefs.ringBadge.mesh.rotation.z = stepJiggle(jElapsed, 800, -3, 3);
+        if (heroRefs.smiley) heroRefs.smiley.mesh.rotation.z = stepJiggle(jElapsed, 2000, 5, 2);
+        if (heroRefs.upArrow) {
+          heroRefs.upArrow.obj.draw(upArrowP);
+          heroRefs.upArrow.mesh.rotation.z = stepJiggle(jElapsed, 2000, 5, 2);
+          heroRefs.upArrow.mesh.material.opacity = sealOpened ? 1 - clamp((now - sealOpenAt) / 500, 0, 1) : 1;
+        }
+        if (heroRefs.downArrow) {
+          heroRefs.downArrow.obj.draw(sealOpened ? easeOutCubic(clamp((now - sealOpenAt) / 2000, 0, 1)) : 0);
+          heroRefs.downArrow.mesh.rotation.z = stepJiggle(jElapsed, 2000, 5, 2);
+        }
+        if (heroRefs.punchTag) {
+          heroRefs.punchTag.material.opacity = sealOpened ? (1 - clamp((now - sealOpenAt) / 250, 0, 1)) * readyP : readyP;
+        }
+        if (heroRefs.scrollTag) {
+          heroRefs.scrollTag.material.opacity = sealOpened ? clamp((now - sealOpenAt - 2500) / 360, 0, 1) : 0;
+        }
+        if (heroRefs.starCluster) {
+          heroRefs.starCluster.mesh.material.opacity = sealOpened ? clamp((now - sealOpenAt - 200) / 350, 0, 1) : 0;
+          const pulse = (jElapsed >= 0 && jElapsed <= 1600 && !reducedMotion)
+            ? 1 + 0.2 * Math.sin(Math.PI * (jElapsed / 1600)) : 1;
+          heroRefs.starCluster.mesh.scale.setScalar(pulse);
+        }
+        if (heroRefs.curvedText) heroRefs.curvedText.pivot.rotation.z = -curvedRot;
+        if (heroRefs.scribble) {
+          let spDraw = scribP;
+          if (sealOpened && !layout.isPhone && !reducedMotion) {
+            const loopT = ((now - sealOpenAt) % 3200) / 1600;
+            spDraw = loopT < 1 ? 1 - easeOutCubic(loopT) : easeOutCubic(loopT - 1);
+          }
+          heroRefs.scribble.obj.draw(spDraw);
+        }
+
+        renderer.setRenderTarget(rtHero);
+        renderer.setClearColor(new THREE.Color(COLORS.stage), 1);
+        renderer.clear(true, true, false);
+        renderer.render(hero2DScene, orthoCam);
+        renderer.clearDepth();
+        renderer.render(cupScene, cupCam);
+        renderer.render(heroPostCupScene, orthoCam);
+
+        heroCompMat.uniforms.uInit.value = initT;
+        heroCompMat.uniforms.uFoam.value = foamT;
+        heroCompMat.uniforms.uAspect.value = W / H;
+        heroCompMat.uniforms.uTrail.value = rtTrailA.texture;
+        renderer.setRenderTarget(rtView0);
+        renderer.render(heroCompScene, fsCam);
+      }
+
+      if (sec2Visible) {
+        const yFromTop = H * (layout.isPhone ? 0.8 : 0.5) + range(clamp(sp1, 0, 1), 0, 1, 280, -690);
+        sec2Group.position.set(W / 2, H - yFromTop, 0);
+
+        const targetT = clamp((sp1 - 0.07) / (0.14 - 0.07), 0, 1);
+        const targetTbg = clamp(sp1 / 0.5, 0, 1);
+        const lerpF = 1 - Math.pow(1 - 0.07, k);
+        sec2T = lerp(sec2T, targetT, lerpF);
+        sec2Tbg = lerp(sec2Tbg, targetTbg, lerpF);
+
+        for (const u of sec2Letters) { u.uT.value = sec2T; u.uTbg.value = sec2Tbg; }
+        for (const ic of driftingSec2Icons) {
+          if (!reducedMotion) {
+            ic.yScreen -= (0.2 * dt * ic.rand + 0.3);
+            ic.mesh.rotation.z += degToRad(dt * ic.rand * 0.03);
+            if (ic.yScreen < -ic.size) { ic.yScreen = H + ic.size; ic.xScreen = Math.random() * W; }
+          }
+          ic.mesh.position.set(ic.xScreen, H - ic.yScreen, -5);
+        }
+
+        renderer.setRenderTarget(rtSec2Raw);
+        renderer.setClearColor(new THREE.Color(COLORS.ink), 1);
+        renderer.clear(true, true, false);
+        renderer.render(sec2Scene, orthoCam);
+
+        sec2PostMat.uniforms.uTime.value = reducedMotion ? 0 : timeSec;
+        sec2PostMat.uniforms.uTrail.value = rtTrailA.texture;
+        renderer.setRenderTarget(rtView1);
+        renderer.clear(true, true, false);
+        renderer.render(sec2PostScene, fsCam);
+        renderer.render(sec2OverlayScene, orthoCam);
+      }
+
+      if (sec3Visible) {
+        const ppxTarget = (layout.isPhone || reducedMotion) ? 0 : range(tiltX, -1, 1, 0.06 * H, -0.06 * H);
+        const ppyTarget = (layout.isPhone || reducedMotion) ? 0 : range(tiltY, -1, 1, 0.0525 * H, -0.0525 * H);
+        sec3Parallax.x = lerp(sec3Parallax.x, ppxTarget, 1 - Math.pow(1 - 0.035, k));
+        sec3Parallax.y = lerp(sec3Parallax.y, ppyTarget, 1 - Math.pow(1 - 0.035, k));
+
+        const yFromTop = 0.25 * H
+          + clamp(range(sp2, 0, 0.35, 200, 180), 180, 200)
+          + clamp(range(sp2, 0.35, 1, 50, -400), -400, 50);
+        sec3WordsGroup.position.set(W / 2 + sec3Parallax.x, H - yFromTop + sec3Parallax.y, 0);
+
+        const wordRanges = [[0.10, 0.38], [0.12, 0.39], [0.14, 0.43], [0.27, 0.59]];
+        for (let wi = 0; wi < 4; wi++) {
+          const [a, b] = wordRanges[wi];
+          const wt = clamp((sp2 - a) / (b - a), 0, 1);
+          for (const u of sec3WordUniforms[wi]) {
+            u.uT.value = wt;
+            u.uTime.value = reducedMotion ? 0 : timeSec;
+          }
+        }
+
+        if (!layout.isPhone && sp2 > 0) {
+          sec3FrameCount++;
+          if (sec3FrameCount % 4 === 0) {
+            spawnTopping(pointerPx.x + (Math.random() - 0.5) * 12, pointerPx.y + (Math.random() - 0.5) * 12);
+          }
+        }
+        stepToppingsPhysics(dtSec, now);
+
+        renderer.setRenderTarget(rtView2);
+        renderer.setClearColor(new THREE.Color(COLORS.lilac), 1);
+        renderer.clear(true, true, false);
+        renderer.render(sec3Scene, orthoCam);
+      }
+
+      finalMat.uniforms.uView1.value = i1 === 0 ? rtView0.texture : i1 === 1 ? rtView1.texture : rtView2.texture;
+      finalMat.uniforms.uView2.value = i2 === 1 ? rtView1.texture : rtView2.texture;
+      finalMat.uniforms.uTransition.value = transition;
+      finalMat.uniforms.uTime.value = timeSec;
+      finalMat.uniforms.uVelocity.value = reducedMotion ? 0 : scrollVelocity;
+
+      renderer.setRenderTarget(null);
+      renderer.render(finalScene, fsCam);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

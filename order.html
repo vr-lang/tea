@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Order Ahead | Pearl Tea</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .order-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .order-layout { grid-template-columns: 1fr; }
+    }
+    .builder-panel, .cart-panel {
+      background: var(--cream);
+      color: var(--stage);
+      border: 3px solid var(--stage);
+      border-radius: 20px;
+      padding: clamp(20px, 3vw, 32px);
+      box-shadow: 7px 7px 0 var(--stage);
+    }
+    .option-group {
+      margin-block-end: 22px;
+    }
+    .option-group h3 {
+      font-family: 'BSD', sans-serif;
+      font-weight: 900;
+      font-size: 26px;
+      text-transform: uppercase;
+      margin-block-end: 10px;
+    }
+    .pill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .choice-btn {
+      background: transparent;
+      color: var(--stage);
+      border: 2px solid var(--stage);
+      border-radius: 999px;
+      padding: 7px 14px;
+      min-block-size: 38px;
+      font-family: 'DMM', monospace;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .choice-btn[aria-pressed="true"] {
+      background: var(--stage);
+      color: var(--ink);
+      font-weight: bold;
+    }
+    .cup-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: var(--stage);
+      color: var(--cream);
+      border-radius: 16px;
+      padding: 18px;
+      margin-block-end: 22px;
+    }
+    .cart-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      margin-block: 16px;
+    }
+    .cart-item {
+      border: 2px solid var(--stage);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fff8ee;
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 10px;
+    }
+    .remove-btn {
+      background: none;
+      border: 1.5px solid var(--stage);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-family: 'DMM', monospace;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .pickup-select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid var(--stage);
+      border-radius: 10px;
+      background: #fff;
+      font-family: 'DMM', monospace;
+      font-size: 13px;
+      margin-block-end: 14px;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link visually-hidden" href="#main-content">Skip to cup builder</a>
+
+  <header id="bar" class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="index.html">
+        <svg class="sparkle-icon" viewBox="0 0 16 16" fill="#F5A3B7" aria-hidden="true">
+          <path d="M8 0 C8.96 5.6 10.4 7.04 16 8 C10.4 8.96 8.96 10.4 8 16 C7.04 10.4 5.6 8.96 0 8 C5.6 7.04 7.04 5.6 8 0 Z" />
+        </svg>
+        <span>PEARL TEA</span>
+      </a>
+      <span class="header-tagline">MATCHA &amp; BROWN SUGAR PEARLS, SHAKEN TO ORDER</span>
+      <nav class="site-nav" aria-label="Primary">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <span aria-hidden="true">&#9776;</span>
+          <span>MENU</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="index.html" data-page="home">HOME</a></li>
+          <li><a href="menu.html" data-page="menu">MENU</a></li>
+          <li><a href="story.html" data-page="story">OUR STORY</a></li>
+          <li><a href="locations.html" data-page="locations">LOCATIONS</a></li>
+          <li><a href="order.html" data-page="order">ORDER</a></li>
+        </ul>
+        <div class="header-actions">
+          <button id="sound-btn" type="button" aria-label="Toggle ambient sound" aria-pressed="false">
+            <svg viewBox="0 0 22 14" fill="#F5A3B7" aria-hidden="true">
+              <rect class="sbar sbar1" x="0" y="5" width="3.5" height="9" rx="1" />
+              <rect class="sbar sbar2" x="6" y="1" width="3.5" height="13" rx="1" />
+              <rect class="sbar sbar3" x="12" y="3" width="3.5" height="11" rx="1" />
+              <rect class="sbar sbar4" x="18" y="6" width="3.5" height="8" rx="1" />
+            </svg>
+          </button>
+          <a class="nav-order-pill" href="order.html" data-order-pill>ORDER NOW</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <section class="page-hero theme-sakura">
+      <div class="page-hero-inner">
+        <span class="kicker-pill">&#10022; CUSTOM CUP BUILDER · READY IN 6 MINS</span>
+        <h1 class="display-title">SHAKE &amp;<br />PICK UP</h1>
+        <p class="lead-copy">
+          Dial in your tea base, sweetness, ice level, and pile on chewy toppings. We seal and shake
+          your cup fresh right before you arrive.
+        </p>
+      </div>
+    </section>
+
+    <section class="section-band bg-matcha">
+      <div class="band-inner order-layout">
+        <div class="builder-panel">
+          <div class="cup-preview-wrap">
+            <svg id="cup-svg" width="84" height="114" viewBox="0 0 84 114" aria-hidden="true">
+              <rect x="38" y="4" width="9" height="44" rx="4" fill="#F5A3B7" transform="rotate(11 42 28)" />
+              <path d="M16 32 L68 32 L59 104 C58.5 107 56 109 53 109 L31 109 C28 109 25.5 107 25 104 Z" fill="#9FD16B" stroke="#FAF0E1" stroke-width="3" id="svg-liquid" />
+              <rect x="12" y="27" width="60" height="7" rx="3.5" fill="#FAF0E1" />
+              <g id="svg-pearls" fill="#1F110A">
+                <circle cx="33" cy="96" r="5" />
+                <circle cx="44" cy="98" r="5" />
+                <circle cx="53" cy="94" r="4.5" />
+                <circle cx="38" cy="87" r="4.5" />
+                <circle cx="48" cy="88" r="4.5" />
+              </g>
+            </svg>
+            <div>
+              <div class="mono-chip pink" id="preview-badge">CUSTOM CUP · $6.80</div>
+              <h2 id="preview-title" style="font-family:'BSD',sans-serif; font-weight:900; font-size:34px; margin-top:6px;">UJI MATCHA BROWN SUGAR</h2>
+              <p id="preview-sub" style="font-size:13px; opacity:0.85;">75% Sweet · Less Ice · Brown Sugar Pearls</p>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <h3>1. CHOOSE TEA BASE</h3>
+            <div class="pill-grid" id="base-group">
+              <button class="choice-btn" type="button" data-base="Uji Matcha Brown Sugar" data-color="#9FD16B" data-price="6.80" aria-pressed="true">Uji Matcha ($6.80)</button>
+              <button class="choice-btn" type="button" data-base="Sakura Lychee Cloud" data-color="#F5A3B7" data-price="6.50" aria-pressed="false">Sakura Lychee ($6.50)</button>
+              <button class="choice-btn" type="button" data-base="Hibiscus Berry Taro" data-color="#B9688D" data-price="7.10" aria-pressed="false">Hibiscus Taro ($7.10)</button>
+              <button class="choice-btn" type="button" data-base="Mango Pomelo Boba" data-color="#F7C55F" data-price="6.90" aria-pressed="false">Mango Pomelo ($6.90)</button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <h3>2. SWEETNESS</h3>
+            <div class="pill-grid" id="sweet-group">
+              <button class="choice-btn" type="button" data-val="0%" aria-pressed="false">0%</button>
+              <button class="choice-btn" type="button" data-val="25%" aria-pressed="false">25%</button>
+              <button class="choice-btn" type="button" data-val="50%" aria-pressed="false">50%</button>
+              <button class="choice-btn" type="button" data-val="75%" aria-pressed="true">75% Classic</button>
+              <button class="choice-btn" type="button" data-val="100%" aria-pressed="false">100%</button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <h3>3. ICE LEVEL</h3>
+            <div class="pill-grid" id="ice-group">
+              <button class="choice-btn" type="button" data-val="No Ice" aria-pressed="false">No Ice</button>
+              <button class="choice-btn" type="button" data-val="Less Ice" aria-pressed="true">Less Ice</button>
+              <button class="choice-btn" type="button" data-val="Regular Ice" aria-pressed="false">Regular Ice</button>
+            </div>
+          </div>
+
+          <div class="option-group">
+            <h3>4. PILE ON TOPPINGS (+$0.85 EACH)</h3>
+            <div class="pill-grid" id="topping-group">
+              <button class="choice-btn" type="button" data-top="Brown Sugar Pearls" aria-pressed="true">Brown Sugar Pearls</button>
+              <button class="choice-btn" type="button" data-top="Peeled White Lychee" aria-pressed="false">Peeled Lychee</button>
+              <button class="choice-btn" type="button" data-top="Golden Mango Cubes" aria-pressed="false">Mango Cubes</button>
+              <button class="choice-btn" type="button" data-top="Lilac Taro Cubes" aria-pressed="false">Taro Cubes</button>
+            </div>
+          </div>
+
+          <button id="add-custom-btn" class="sticker-btn" type="button" style="width:100%;">ADD CUSTOM CUP TO ORDER</button>
+        </div>
+
+        <aside class="cart-panel" aria-label="Your Order">
+          <h2 class="band-heading" style="font-size:38px; margin-bottom:8px;">YOUR TRAY</h2>
+          <p style="font-size:13px;">Pickup Location &amp; Time</p>
+
+          <label class="visually-hidden" for="pickup-bar">Select Pickup Bar</label>
+          <select id="pickup-bar" class="pickup-select" style="margin-top:8px;">
+            <option>Shibuya Matcha Lab (Tokyo)</option>
+            <option>Seongsu Kettle Bar (Seoul)</option>
+            <option>SoHo Corner Window (New York)</option>
+            <option>Soho Brewer St (London)</option>
+          </select>
+
+          <ul id="cart-list" class="cart-list"></ul>
+          <p id="empty-msg" style="font-size:13px; opacity:0.75;">Your tray is empty — add a signature drink or build one on the left.</p>
+
+          <div style="display:flex; justify-content:space-between; align-items:baseline; border-top:2px solid var(--stage); padding-top:14px; margin-top:14px;">
+            <span style="font-family:'BSD',sans-serif; font-weight:900; font-size:26px;">TOTAL</span>
+            <span id="cart-total" style="font-family:'BSD',sans-serif; font-weight:900; font-size:34px; color:var(--sec3-fill);">$0.00</span>
+          </div>
+
+          <button id="place-order-btn" class="sticker-btn" type="button" style="width:100%; margin-top:16px; background:var(--accent);">PLACE PICKUP ORDER</button>
+          <p id="order-confirm" aria-live="polite" style="margin-top:12px; font-size:13px; font-weight:bold; color:var(--sec3-fill);"></p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-marquee-word">
+        <span>PEARL TEA</span>
+        <span class="footer-stamp">&#10022; 100% CHEWY · PUNCH &amp; POUR</span>
+      </div>
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h2>SMALL-BATCH BOBA</h2>
+          <p>Stone-milled Uji matcha, four-hour kettle brown sugar tapioca pearls, and hand-cut fruit cubes.</p>
+        </div>
+        <div class="footer-col">
+          <h2>EXPLORE</h2>
+          <ul>
+            <li><a href="index.html">Home (3D Pour Experience)</a></li>
+            <li><a href="menu.html">Full Drink &amp; Toppings Menu</a></li>
+            <li><a href="story.html">Our Story &amp; Kettle Craft</a></li>
+            <li><a href="locations.html">Tea Bar Locations &amp; Hours</a></li>
+            <li><a href="order.html">Custom Cup Builder &amp; Order</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>FRESH BATCH DROPS</h2>
+          <form id="footer-newsletter" class="footer-form">
+            <label class="visually-hidden" for="footer-email">Email address</label>
+            <input id="footer-email" type="email" placeholder="you@pearltea.club" required />
+            <button type="submit">JOIN</button>
+          </form>
+          <p id="footer-msg" aria-live="polite" style="margin-top:8px; color: var(--ink);"></p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 PEARL TEA CLUB &middot; DAILY 11:00 &ndash; 23:00</span>
+        <span>UJI MATCHA &middot; SAKURA ROSE &middot; WARM TAPIOCA</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initSiteChrome, getCart, saveCart, addToCart } from './site.js';
+    const chrome = initSiteChrome({ activePage: 'order' });
+
+    const state = {
+      base: 'Uji Matcha Brown Sugar',
+      basePrice: 6.80,
+      color: '#9FD16B',
+      sweetness: '75%',
+      ice: 'Less Ice',
+      toppings: new Set(['Brown Sugar Pearls']),
+    };
+
+    function updatePreview() {
+      const extra = Math.max(0, state.toppings.size - 1) * 0.85;
+      const total = state.basePrice + extra;
+      document.getElementById('svg-liquid').setAttribute('fill', state.color);
+      document.getElementById('svg-pearls').style.opacity = state.toppings.size > 0 ? '1' : '0.15';
+      document.getElementById('preview-badge').textContent = `CUSTOM CUP · $${total.toFixed(2)}`;
+      document.getElementById('preview-title').textContent = state.base.toUpperCase();
+      const topList = state.toppings.size ? [...state.toppings].join(', ') : 'No Toppings';
+      document.getElementById('preview-sub').textContent = `${state.sweetness} Sweet · ${state.ice} · ${topList}`;
+    }
+
+    document.querySelectorAll('#base-group .choice-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#base-group .choice-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        state.base = btn.dataset.base;
+        state.basePrice = parseFloat(btn.dataset.price);
+        state.color = btn.dataset.color;
+        updatePreview();
+      });
+    });
+
+    document.querySelectorAll('#sweet-group .choice-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#sweet-group .choice-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        state.sweetness = btn.dataset.val;
+        updatePreview();
+      });
+    });
+
+    document.querySelectorAll('#ice-group .choice-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#ice-group .choice-btn').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        state.ice = btn.dataset.val;
+        updatePreview();
+      });
+    });
+
+    document.querySelectorAll('#topping-group .choice-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const top = btn.dataset.top;
+        const next = btn.getAttribute('aria-pressed') !== 'true';
+        btn.setAttribute('aria-pressed', String(next));
+        if (next) state.toppings.add(top);
+        else state.toppings.delete(top);
+        updatePreview();
+      });
+    });
+
+    function renderCart() {
+      const items = getCart();
+      const list = document.getElementById('cart-list');
+      const emptyMsg = document.getElementById('empty-msg');
+      const totalEl = document.getElementById('cart-total');
+      list.innerHTML = '';
+      emptyMsg.style.display = items.length ? 'none' : 'block';
+
+      let sum = 0;
+      items.forEach((item, idx) => {
+        sum += item.price;
+        const li = document.createElement('li');
+        li.className = 'cart-item';
+        const tops = (item.toppings && item.toppings.length) ? item.toppings.join(', ') : 'No toppings';
+        li.innerHTML = `
+          <div>
+            <strong style="font-family:'BSD',sans-serif; font-size:22px; display:block; line-height:1;">${item.name.toUpperCase()}</strong>
+            <span style="font-size:12px;">${item.sweetness} · ${item.ice} · ${tops}</span>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+            <strong style="font-family:'BSD',sans-serif; font-size:22px;">$${item.price.toFixed(2)}</strong>
+            <button class="remove-btn" type="button" data-idx="${idx}">REMOVE</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+      totalEl.textContent = `$${sum.toFixed(2)}`;
+
+      list.querySelectorAll('.remove-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cur = getCart();
+          cur.splice(parseInt(btn.dataset.idx, 10), 1);
+          saveCart(cur);
+          renderCart();
+        });
+      });
+    }
+
+    document.getElementById('add-custom-btn').addEventListener('click', () => {
+      const extra = Math.max(0, state.toppings.size - 1) * 0.85;
+      addToCart({
+        name: state.base,
+        price: state.basePrice + extra,
+        sweetness: state.sweetness,
+        ice: state.ice,
+        toppings: [...state.toppings],
+      });
+      if (chrome.isSoundOn()) chrome.playBubblePop(540, 0.09, 0.09);
+      document.getElementById('order-confirm').textContent = '';
+      renderCart();
+    });
+
+    document.getElementById('place-order-btn').addEventListener('click', () => {
+      const items = getCart();
+      const confirmEl = document.getElementById('order-confirm');
+      if (!items.length) {
+        confirmEl.textContent = 'Add at least one cup to place a pickup order.';
+        return;
+      }
+      const bar = document.getElementById('pickup-bar').value;
+      const code = 'PT-' + Math.floor(1000 + Math.random() * 9000);
+      saveCart([]);
+      renderCart();
+      if (chrome.isSoundOn()) chrome.playBubblePop(660, 0.12, 0.12);
+      confirmEl.textContent = `Order #${code} confirmed! Shaking ${items.length} cup${items.length > 1 ? 's' : ''} at ${bar} — ready in 6 minutes.`;
+    });
+
+    updatePreview();
+    renderCart();
+  </script>
+</body>
+</html>

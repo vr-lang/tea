@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Our Story | Pearl Tea</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .story-num {
+      font-family: 'BSD', sans-serif;
+      font-weight: 900;
+      font-size: 64px;
+      line-height: 0.9;
+      color: var(--sec3-fill);
+    }
+    .sweetness-meter {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .sweet-box {
+      background: var(--stage);
+      color: var(--cream);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .sweet-box strong {
+      display: block;
+      font-family: 'BSD', sans-serif;
+      font-size: 30px;
+      color: var(--ink);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link visually-hidden" href="#main-content">Skip to story</a>
+
+  <header id="bar" class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="index.html">
+        <svg class="sparkle-icon" viewBox="0 0 16 16" fill="#F5A3B7" aria-hidden="true">
+          <path d="M8 0 C8.96 5.6 10.4 7.04 16 8 C10.4 8.96 8.96 10.4 8 16 C7.04 10.4 5.6 8.96 0 8 C5.6 7.04 7.04 5.6 8 0 Z" />
+        </svg>
+        <span>PEARL TEA</span>
+      </a>
+      <span class="header-tagline">MATCHA &amp; BROWN SUGAR PEARLS, SHAKEN TO ORDER</span>
+      <nav class="site-nav" aria-label="Primary">
+        <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+          <span aria-hidden="true">&#9776;</span>
+          <span>MENU</span>
+        </button>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li><a href="index.html" data-page="home">HOME</a></li>
+          <li><a href="menu.html" data-page="menu">MENU</a></li>
+          <li><a href="story.html" data-page="story">OUR STORY</a></li>
+          <li><a href="locations.html" data-page="locations">LOCATIONS</a></li>
+          <li><a href="order.html" data-page="order">ORDER</a></li>
+        </ul>
+        <div class="header-actions">
+          <button id="sound-btn" type="button" aria-label="Toggle ambient sound" aria-pressed="false">
+            <svg viewBox="0 0 22 14" fill="#F5A3B7" aria-hidden="true">
+              <rect class="sbar sbar1" x="0" y="5" width="3.5" height="9" rx="1" />
+              <rect class="sbar sbar2" x="6" y="1" width="3.5" height="13" rx="1" />
+              <rect class="sbar sbar3" x="12" y="3" width="3.5" height="11" rx="1" />
+              <rect class="sbar sbar4" x="18" y="6" width="3.5" height="8" rx="1" />
+            </svg>
+          </button>
+          <a class="nav-order-pill" href="order.html" data-order-pill>ORDER NOW</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <section class="page-hero theme-sakura">
+      <div class="page-hero-inner">
+        <span class="kicker-pill">&#10022; BORN FROM A COPPER KETTLE &amp; A FILM SEAL</span>
+        <h1 class="display-title">FOUR HOURS<br />FOR ONE CHEW</h1>
+        <p class="lead-copy">
+          Pearl Tea started as a midnight kitchen experiment: could a quick-service bubble tea cup
+          carry the depth of a slow Kyoto tea ceremony and the playful snap of a freshly punched film lid?
+        </p>
+      </div>
+    </section>
+
+    <section class="section-band bg-cream">
+      <div class="band-inner">
+        <h2 class="band-heading">THE THREE-STEP RITUAL</h2>
+        <div class="card-grid">
+          <article class="sticker-card">
+            <span class="story-num">01</span>
+            <h3>KETTLE-GLAZED PEARLS</h3>
+            <p>
+              Our cassava pearls are simmered in small copper kettles for four hours with dark Okinawan
+              muscovado sugar, then rested so every center stays 100% chewy and warm inside cold tea.
+            </p>
+          </article>
+          <article class="sticker-card">
+            <span class="story-num">02</span>
+            <h3>STONE-MILLED UJI LEAF</h3>
+            <p>
+              We whisk first-harvest shade-grown tencha to order with bamboo chasen and cold-steeped
+              floral teas—zero syrups, zero powdered creamers, pure botanical color.
+            </p>
+          </article>
+          <article class="sticker-card">
+            <span class="story-num">03</span>
+            <h3>THE PUNCH RITUAL</h3>
+            <p>
+              Each cup is heat-sealed with crisp cream film printed with our matcha stamps.
+              Punch the straw cleanly through the center to release the aroma and shake your pearls awake.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-band bg-matcha">
+      <div class="band-inner">
+        <h2 class="band-heading">ANY SWEETNESS, DIALED IN</h2>
+        <p class="lead-copy">
+          Because our tapioca pearls already carry caramelized muscovado richness, we calibrate every tea
+          base separately so you can pick your exact balance.
+        </p>
+        <div class="sweetness-meter">
+          <div class="sweet-box">
+            <strong>0% UNSWEET</strong>
+            Pure tea &amp; oat cream—let the brown-sugar pearls carry all the sweetness.
+          </div>
+          <div class="sweet-box">
+            <strong>50% HOUSE</strong>
+            Bright matcha bitterness balanced by a ribbon of raw cane nectar.
+          </div>
+          <div class="sweet-box">
+            <strong>75% CLASSIC</strong>
+            Our signature boba shop ratio—silky, round, and dessert-forward.
+          </div>
+          <div class="sweet-box">
+            <strong>100% INDULGENT</strong>
+            Full caramel glaze with extra sakura cloud foam on top.
+          </div>
+        </div>
+        <div style="margin-top: 28px;">
+          <a class="sticker-btn" href="order.html">BUILD YOUR CUSTOM CUP &rarr;</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-marquee-word">
+        <span>PEARL TEA</span>
+        <span class="footer-stamp">&#10022; 100% CHEWY · PUNCH &amp; POUR</span>
+      </div>
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h2>SMALL-BATCH BOBA</h2>
+          <p>Stone-milled Uji matcha, four-hour kettle brown sugar tapioca pearls, and hand-cut fruit cubes.</p>
+        </div>
+        <div class="footer-col">
+          <h2>EXPLORE</h2>
+          <ul>
+            <li><a href="index.html">Home (3D Pour Experience)</a></li>
+            <li><a href="menu.html">Full Drink &amp; Toppings Menu</a></li>
+            <li><a href="story.html">Our Story &amp; Kettle Craft</a></li>
+            <li><a href="locations.html">Tea Bar Locations &amp; Hours</a></li>
+            <li><a href="order.html">Custom Cup Builder &amp; Order</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>FRESH BATCH DROPS</h2>
+          <form id="footer-newsletter" class="footer-form">
+            <label class="visually-hidden" for="footer-email">Email address</label>
+            <input id="footer-email" type="email" placeholder="you@pearltea.club" required />
+            <button type="submit">JOIN</button>
+          </form>
+          <p id="footer-msg" aria-live="polite" style="margin-top:8px; color: var(--ink);"></p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 PEARL TEA CLUB &middot; DAILY 11:00 &ndash; 23:00</span>
+        <span>UJI MATCHA &middot; SAKURA ROSE &middot; WARM TAPIOCA</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initSiteChrome } from './site.js';
+    initSiteChrome({ activePage: 'story' });
+  </script>
+</body>
+</html>
